@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import AuthMainLayout from "../../layouts/auth/AuthMainLayout";
 import api from "@/utils/api";
 import { toast } from "react-toastify";
+import { getCmsAccess } from "@/utils/cmsAccess";
 
 const initialUploadForm = {
     file: null,
@@ -12,19 +13,23 @@ const initialUploadForm = {
 };
 
 const MediaLibrary = () => {
+    const user = useSelector((state) => state.auth.user);
     const authToken = useSelector((state) => state.auth.authToken);
+    const { isAdmin } = getCmsAccess(user);
+
     const [mediaFiles, setMediaFiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [savingAltFor, setSavingAltFor] = useState("");
+    const [deletingMediaKey, setDeletingMediaKey] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [uploadForm, setUploadForm] = useState(initialUploadForm);
     const [altDrafts, setAltDrafts] = useState({});
     const [uploadFieldKey, setUploadFieldKey] = useState(0);
 
     const getToken = useCallback(
-        () => authToken || (typeof window !== "undefined" ? localStorage.getItem("token") : ""),
-        [authToken]
+        () => authToken || user?.token || (typeof window !== "undefined" ? localStorage.getItem("token") : ""),
+        [authToken, user]
     );
 
     const fetchMedia = useCallback(async () => {
@@ -68,7 +73,7 @@ const MediaLibrary = () => {
 
     const handleCopyHtml = async (file) => {
         const altText = (altDrafts[file.filename] || file.alt_text || file.filename).replace(/"/g, "&quot;");
-        await navigator.clipboard.writeText(`<img src="${file.url}" alt="${altText}" decoding="async"  loading="lazy" />`);
+        await navigator.clipboard.writeText(`<img src="${file.url}" alt="${altText}" decoding="async" loading="lazy" />`);
         toast.success("Image HTML copied with alt text.");
     };
 
@@ -147,8 +152,7 @@ const MediaLibrary = () => {
         try {
             const response = await api.patch(
                 `/cms-parent-child/media-library/${encodeURIComponent(filename)}/alt`,
-                // { alt_text: altText },
-                 { alt_text: altText, folder: folder || "parent-child" },
+                { alt_text: altText, folder: folder || "parent-child" },
                 {
                     headers: { Authorization: `Bearer ${getToken()}` }
                 }
@@ -216,6 +220,49 @@ const MediaLibrary = () => {
             }
         } else {
             event.target.value = null;
+        }
+    };
+
+    const handleDeleteMedia = async (fileRecord) => {
+        if (!isAdmin) {
+            toast.error("Only administrators can delete media files.");
+            return;
+        }
+
+        const folder = fileRecord.folder || "parent-child";
+        const mediaKey = `${folder}/${fileRecord.filename}`;
+        const confirmed = window.confirm(
+            `Permanently delete "${fileRecord.filename}" from the "${folder}" folder?\n\nThis removes the actual image file. Any website page or content that currently uses this image URL may display a broken image.\n\nThis action cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        setDeletingMediaKey(mediaKey);
+
+        try {
+            await api.delete(
+                `/cms-parent-child/media-library/${encodeURIComponent(fileRecord.filename)}`,
+                {
+                    data: { folder },
+                    headers: { Authorization: `Bearer ${getToken()}` },
+                }
+            );
+
+            setMediaFiles((previous) =>
+                previous.filter((item) => `${item.folder || "parent-child"}/${item.filename}` !== mediaKey)
+            );
+            setAltDrafts((previous) => {
+                const next = { ...previous };
+                delete next[fileRecord.filename];
+                return next;
+            });
+
+            toast.success("Image permanently deleted from the media library.");
+        } catch (error) {
+            console.error("Delete Media Error:", error);
+            toast.error(error.response?.data?.message || "Failed to delete image.");
+        } finally {
+            setDeletingMediaKey("");
         }
     };
 
@@ -309,81 +356,102 @@ const MediaLibrary = () => {
                             </div>
                         ) : (
                             <div className="row g-4">
-                                {filteredMedia.length > 0 ? filteredMedia.map((file, index) => (
-                                    <div className="col-xl-3 col-lg-4 col-md-6 col-sm-12" key={`${file.filename}-${index}`}>
-                                        <div className="card h-100 shadow-sm border-light position-relative overflow-hidden group-hover-effect">
-                                            <div
-                                                className="bg-light d-flex align-items-center justify-content-center p-2"
-                                                style={{ height: "180px", borderBottom: "1px solid #f0f0f0" }}
-                                            >
-                                                <img
-                                                    src={file.url}
-                                                    alt={altDrafts[file.filename] || file.alt_text || file.filename}
-                                                    style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
-                                                decoding="async"  loading="lazy" />
-                                            </div>
+                                {filteredMedia.length > 0 ? filteredMedia.map((file, index) => {
+                                    const folder = file.folder || "parent-child";
+                                    const mediaKey = `${folder}/${file.filename}`;
+                                    const isDeleting = deletingMediaKey === mediaKey;
 
-                                            <div className="card-body p-3 d-flex flex-column">
-                                                <h6 className="card-title text-truncate mb-1" title={file.filename}>
-                                                    {file.filename}
-                                                </h6>
-                                                <div className="d-flex justify-content-between text-muted small mb-3">
-                                                    <span>{formatBytes(file.size_bytes)}</span>
-                                                    <span>{new Date(file.updated_at || file.created_at).toLocaleDateString()}</span>
+                                    return (
+                                        <div className="col-xl-3 col-lg-4 col-md-6 col-sm-12" key={mediaKey}>
+                                            <div className="card h-100 shadow-sm border-light position-relative overflow-hidden group-hover-effect">
+                                                <div
+                                                    className="bg-light d-flex align-items-center justify-content-center p-2"
+                                                    style={{ height: "180px", borderBottom: "1px solid #f0f0f0" }}
+                                                >
+                                                    <img
+                                                        src={file.url}
+                                                        alt={altDrafts[file.filename] || file.alt_text || file.filename}
+                                                        style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                                                        decoding="async"
+                                                        loading="lazy"
+                                                    />
                                                 </div>
 
-                                                <label className="form-label small fw-semibold">Alt Text</label>
-                                                <textarea
-                                                    className="form-control form-control-sm mb-3"
-                                                    rows="3"
-                                                    value={altDrafts[file.filename] || ""}
-                                                    onChange={(event) => handleAltDraftChange(file.filename, event.target.value)}
-                                                    placeholder="Describe this image"
-                                                />
+                                                <div className="card-body p-3 d-flex flex-column">
+                                                    <h6 className="card-title text-truncate mb-1" title={file.filename}>
+                                                        {file.filename}
+                                                    </h6>
+                                                    <div className="d-flex justify-content-between text-muted small mb-3">
+                                                        <span>{formatBytes(file.size_bytes)}</span>
+                                                        <span>{new Date(file.updated_at || file.created_at).toLocaleDateString()}</span>
+                                                    </div>
+                                                    <div className="text-muted small mb-2">Folder: {folder}</div>
 
-                                                <div className="d-grid gap-2 mt-auto">
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-sm btn-outline-primary"
-                                                        onClick={() => handleSaveAlt(file.filename, file.folder)}
-                                                        disabled={savingAltFor === file.filename}
-                                                    >
-                                                        {savingAltFor === file.filename ? "Saving..." : "Save Alt Text"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-sm btn-outline-secondary"
-                                                        onClick={() => handleCopyUrl(file.url)}
-                                                    >
-                                                        Copy URL
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-sm btn-outline-dark"
-                                                        onClick={() => handleCopyHtml(file)}
-                                                    >
-                                                        Copy HTML
-                                                    </button>
-
-                                                    <input
-                                                        type="file"
-                                                        id={`replace-${index}`}
-                                                        className="d-none"
-                                                        accept="image/*"
-                                                        onChange={(event) => handleReplaceImage(event, file)}
+                                                    <label className="form-label small fw-semibold">Alt Text</label>
+                                                    <textarea
+                                                        className="form-control form-control-sm mb-3"
+                                                        rows="3"
+                                                        value={altDrafts[file.filename] || ""}
+                                                        onChange={(event) => handleAltDraftChange(file.filename, event.target.value)}
+                                                        placeholder="Describe this image"
                                                     />
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-sm btn-primary"
-                                                        onClick={() => document.getElementById(`replace-${index}`).click()}
-                                                    >
-                                                        Replace Image
-                                                    </button>
+
+                                                    <div className="d-grid gap-2 mt-auto">
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-primary"
+                                                            onClick={() => handleSaveAlt(file.filename, folder)}
+                                                            disabled={savingAltFor === file.filename || isDeleting}
+                                                        >
+                                                            {savingAltFor === file.filename ? "Saving..." : "Save Alt Text"}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-secondary"
+                                                            onClick={() => handleCopyUrl(file.url)}
+                                                        >
+                                                            Copy URL
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-dark"
+                                                            onClick={() => handleCopyHtml(file)}
+                                                        >
+                                                            Copy HTML
+                                                        </button>
+
+                                                        <input
+                                                            type="file"
+                                                            id={`replace-${index}`}
+                                                            className="d-none"
+                                                            accept="image/*"
+                                                            onChange={(event) => handleReplaceImage(event, file)}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-primary"
+                                                            onClick={() => document.getElementById(`replace-${index}`).click()}
+                                                            disabled={uploading || isDeleting}
+                                                        >
+                                                            Replace Image
+                                                        </button>
+
+                                                        {isAdmin && (
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-danger"
+                                                                onClick={() => handleDeleteMedia(file)}
+                                                                disabled={isDeleting || uploading}
+                                                            >
+                                                                {isDeleting ? "Deleting..." : "Delete Image"}
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                )) : (
+                                    );
+                                }) : (
                                     <div className="col-12 text-center py-5 text-muted">
                                         <h4>No media files found.</h4>
                                         <p>Upload a new image above or adjust your search.</p>

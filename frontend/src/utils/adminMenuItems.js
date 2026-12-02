@@ -131,6 +131,7 @@ export const ADMIN_MENU_ITEMS = [
     { name: "Factory", url: "/cms/homePage-furniture-factory", group: "Homepage" },
     { name: "Manage Header", url: "/cms/manage-header", group: "Homepage" },
     { name: "Manage Footer", url: "/cms/manage-footer", group: "Homepage" },
+    { name: "Estimator Page Content", url: "/cms/estimator-home-page", group: "Homepage" },
 
     // GALLERIES
     { name: "Design Gallery", url: "/cms/design-gallery", group: "Galleries" },

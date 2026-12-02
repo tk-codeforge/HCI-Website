@@ -8,6 +8,8 @@ import { basename, extname } from 'path';
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { getUploadsRoot } from '../common/utils/uploads-path';
+
 @Injectable()
 export class CmsParentChildService {
   private readonly mediaFolder = 'parent-child';
@@ -33,24 +35,69 @@ export class CmsParentChildService {
     private readonly mediaAssetRepository: Repository<MediaAsset>,
   ) {}
 
-  private getUploadDir(folder = this.mediaFolder) {
-    const candidates = [
-      path.join(process.cwd(), 'uploads', folder),
-      path.resolve(__dirname, '..', '..', 'uploads', folder),
+  // private getUploadDir(folder = this.mediaFolder) {
+  //   // This resolves to backend/uploads in both src and compiled dist layouts,
+  //   // matching AppModule and main.ts static-file serving configuration.
+  //   return path.resolve(__dirname, '..', '..', 'uploads', folder);
+  // }
+
+    private getUploadDir(folder = this.mediaFolder) {
+    return path.resolve(getUploadsRoot(), folder);
+  }
+
+  private migrateLegacyUploads(folder = this.mediaFolder) {
+    const canonicalDir = this.getUploadDir(folder);
+    const legacyDirs = [
+      path.resolve(process.cwd(), 'uploads', folder),
       path.resolve(process.cwd(), 'backend', 'uploads', folder),
+      path.resolve(process.cwd(), '..', 'uploads', folder),
+      path.resolve(__dirname, '..', '..', 'uploads', folder), // old dist/uploads location
     ];
 
-    const existingDir = candidates.find((dir) => fs.existsSync(dir));
-    return existingDir || candidates[0];
+    for (const legacyDir of new Set(legacyDirs)) {
+      if (legacyDir === canonicalDir || !fs.existsSync(legacyDir)) {
+        continue;
+      }
+
+      try {
+        const entries = fs.readdirSync(legacyDir, { withFileTypes: true });
+        const files = entries.filter(
+          (entry) =>
+            entry.isFile() &&
+            entry.name !== '.gitkeep' &&
+            !entry.name.startsWith('.'),
+        );
+
+        if (files.length === 0) {
+          continue;
+        }
+
+        fs.mkdirSync(canonicalDir, { recursive: true });
+
+        for (const entry of files) {
+          const sourcePath = path.join(legacyDir, entry.name);
+          const destinationPath = path.join(canonicalDir, entry.name);
+
+          // Never overwrite a canonical file with a legacy duplicate.
+          if (!fs.existsSync(destinationPath)) {
+            fs.copyFileSync(sourcePath, destinationPath);
+          }
+        }
+      } catch (error) {
+        // A legacy folder may be read-only. Keep the API running and log the
+        // migration issue; new uploads still target the canonical directory.
+        console.warn(
+          `[Media Library] Could not migrate legacy uploads from ${legacyDir}:`,
+          error,
+        );
+      }
+    }
   }
 
   private ensureUploadDir(folder = this.mediaFolder) {
     const uploadDir = this.getUploadDir(folder);
-
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-
+    fs.mkdirSync(uploadDir, { recursive: true });
+    this.migrateLegacyUploads(folder);
     return uploadDir;
   }
 
@@ -63,7 +110,20 @@ export class CmsParentChildService {
   }
 
   private getBaseUrl() {
-    return (process.env.BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+    // The Nest API listens on 9999 locally. Production's public API host is
+    // also present in the repository's deployment configuration.
+    const fallback =
+      process.env.NODE_ENV === 'development'
+        ? 'http://localhost:9999'
+        : 'https://api.hcinterior.in';
+
+    const baseUrl = (process.env.BASE_URL || fallback).trim();
+    const secureBaseUrl = baseUrl.replace(
+      /^http:\/\/((?:api|apidev|staging|www)\.)?hcinterior\.in\b/i,
+      'https://$1hcinterior.in',
+    );
+
+    return secureBaseUrl.replace(/\/+$/, '');
   }
 
   private buildMediaUrl(filename: string, folder = this.mediaFolder) {
@@ -261,7 +321,9 @@ export class CmsParentChildService {
     assets.forEach((a) => assetMap.set(`${a.folder}/${a.filename}`, a));
 
     for (const folder of this.uploadFolders) {
-      const folderPath = path.join(process.cwd(), 'uploads', folder);
+      // Also copy uploads left by older deployments that used process.cwd().
+      this.migrateLegacyUploads(folder);
+      const folderPath = this.getUploadDir(folder);
 
       if (!fs.existsSync(folderPath)) continue;
 

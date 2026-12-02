@@ -249,6 +249,7 @@ function AuthSidebar() {
                         <Link href="/cms/homePage-furniture-factory" className={`sub-menu-link ${isActive('/cms/homePage-furniture-factory')}`}>Factory</Link>
                         <Link href="/cms/manage-header" className={`sub-menu-link ${isActive('/cms/manage-header')}`}>Manage Header</Link>
                         <Link href="/cms/manage-footer" className={`sub-menu-link ${isActive('/cms/manage-footer')}`}>Manage Footer</Link>
+                        <Link href="/cms/estimator-home-page" className={`sub-menu-link ${isActive('/cms/estimator-home-page')}`}> Estimator Page Content </Link>
                         {/* <Link href="/cms/manage-navbar-serving-area" className={`sub-menu-link ${isActive('/cms/manage-navbar-serving-area')}`}>Serving Areas NavBar</Link> */}
                     </div>
                 )}

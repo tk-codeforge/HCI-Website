@@ -53,6 +53,8 @@ import { CmsBasicPagesModule } from './cms-basic-pages/cms-basic-pages.module';
 
 import { ExperienceCenterAssetModule } from './experience-center-assets/experience-center-asset.module';
 import { SlugEditModule } from './slug-edit/slug-edit.module';
+import { getUploadsRoot } from './common/utils/uploads-path';
+import { EstimatorHomePageModule } from './estimator-home-page/estimator-home-page.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -63,9 +65,15 @@ import { SlugEditModule } from './slug-edit/slug-edit.module';
       load: [configuration],
     }),
     TypeOrmModule.forRoot(dbConfig),
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'uploads'), // Serve files from the 'uploads' directory
-      serveRoot: '/uploads', // Serve files at the '/uploads' route
+    // ServeStaticModule.forRoot({
+    //   rootPath: join(__dirname, '..', 'uploads'), // Serve files from the 'uploads' directory
+    //   serveRoot: '/uploads', // Serve files at the '/uploads' route
+    // }),
+
+        ServeStaticModule.forRoot({
+      rootPath: getUploadsRoot(), // same folder Multer writes to
+      serveRoot: '/uploads',
+      serveStaticOptions: { index: false }, // stops the index.html ENOENT spam
     }),
     UsersModule,
     AuthModule,
@@ -112,6 +120,7 @@ import { SlugEditModule } from './slug-edit/slug-edit.module';
     CmsBasicPagesModule,
      ExperienceCenterAssetModule,
      SlugEditModule,
+     EstimatorHomePageModule,
   ],
   })
 export class AppModule {}

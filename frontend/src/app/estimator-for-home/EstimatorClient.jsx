@@ -41,8 +41,11 @@ const UrlPrefill = ({ onPrefill }) => {
 
 // Same look as the old <img className="w-100 object-fit-contain" height={160}>,
 // but resized / converted by next/image. The first card is the LCP image.
-const HomeTypeImage = ({ src, alt, priority = false }) => (
-  <div style={{ position: "relative", width: "100%", height: 160 }}>
+// const HomeTypeImage = ({ src, alt, priority = false }) => (
+//   <div style={{ position: "relative", width: "100%", height: 160 }}>
+    
+const HomeTypeImage = ({ src, alt, priority = false, scale = null }) => (
+  <div style={{ position: "relative", width: "100%", height: Math.round((160 * (Number(scale) > 0 ? Number(scale) : 100)) / 100) }}>
     <Image
       src={src}
       alt={alt}
@@ -70,7 +73,40 @@ const SIZE_TYPE_DATA = [
     { id: 12, name: "4BHK Flat" },
   ];
 
-const EstimatorClient = () => {
+// const EstimatorClient = () => {
+  const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"];
+
+const EstimatorClient = ({ cms = null }) => {
+  const HeadingTag = HEADING_TAGS.includes(cms?.heading_tag) ? cms.heading_tag : "h3";
+
+      // Per-card heading tags (default h5 = current look)
+  const cardTag = (t) => (HEADING_TAGS.includes(t) ? t : "h5");
+  const ApartmentHeadingTag = cardTag(cms?.apartment_heading_tag);
+  const VillaHeadingTag = cardTag(cms?.villa_heading_tag);
+  const FlatHeadingTag = cardTag(cms?.flat_heading_tag);
+
+  // Per-card size controls from the CMS. Empty / 0 = null = nothing is overridden.
+  const px = (v) => (Number(v) > 0 ? Number(v) : null);
+  const cardSizeCss = ["apartment", "villa", "flat"]
+    .map((k) => {
+      const label = px(cms?.[`${k}_bhk_label_size`]);
+      const radio = px(cms?.[`${k}_bhk_radio_size`]);
+      const check = px(cms?.[`${k}_check_size`]);
+      const c = `.card_check_bhk.card-${k}`;
+      return [
+        label &&
+          `${c} .form-check-inline .form-check-label{font-size:${label}px !important;line-height:1.5 !important;}`,
+        radio &&
+          `${c} .form-check-inline{padding-left:${radio + 8}px !important;}` +
+          `${c} .form-check-inline .form-check-input{width:${radio}px !important;height:${radio}px !important;margin-left:-${radio + 8}px !important;margin-top:${(1.5 * (label || 16) - radio) / 2}px !important;}`,
+        check &&
+          `${c} .big_check{width:${check}px !important;height:${check}px !important;}`,
+      ]
+        .filter(Boolean)
+        .join("");
+    })
+    .join("");
+
   const [otpSent, setOtpSent] = useState(false);
   const [bedrooms, setBedrooms] = useState(0);
   const [bathrooms, setBathrooms] = useState(0);
@@ -559,13 +595,28 @@ const EstimatorClient = () => {
           <div className="step-content">
             <section className="container ">
               <div className="row mx-0 g-3">
-                <h3 className="   text-center">
+                                {cardSizeCss ? <style dangerouslySetInnerHTML={{ __html: cardSizeCss }} /> : null}
+                {/* <h3 className="   text-center">
                   Choose Your <span className="font_stylish">Home</span>
-                </h3>
+                </h3> */}
+
+                <HeadingTag className="   text-center">
+  {cms?.heading ? (
+    cms.heading
+  ) : (
+    <>
+      Choose Your <span className="font_stylish">Home</span>
+    </>
+  )}
+</HeadingTag>
+{cms?.content ? (
+  <div className="col-12" dangerouslySetInnerHTML={{ __html: cms.content }} />
+) : null}
 
                 <div className="col-lg-4 col-md-4 col-12">
                   <div
-                    className={`card card_check_bhk ${
+                    // className={`card card_check_bhk ${
+                    className={`card card_check_bhk card-apartment ${
                       home === "apartment" ? "selected" : ""
                     }`}
                     onClick={() => handleHomeSelect("apartment")}
@@ -582,8 +633,11 @@ const EstimatorClient = () => {
                         onClick={(e) => e.stopPropagation()}
                       />
                     </div>
-                    <HomeTypeImage src="/images/apartmen.jpeg" alt="Apartment" priority />
-                    <h5 className="pt-3 text-center">Apartments</h5>
+                    {/* <HomeTypeImage src="/images/apartmen.jpeg" alt="Apartment" priority /> */}
+                    <HomeTypeImage src={cms?.apartment_image || "/images/apartmen.jpeg"} alt={cms?.apartment_image_alt || "Apartment"} priority scale={cms?.apartment_image_size} />
+
+                    {/* <h5 className="pt-3 text-center">Apartments</h5> */}
+                    <ApartmentHeadingTag className="pt-3 text-center">{cms?.apartment_heading || "Apartments"}</ApartmentHeadingTag>
                     <div className="m-auto my-3 text-center">
                       {["1bhk", "2bhk", "3bhk", "4bhk"].map((bhk) => (
                         <div className="form-check form-check-inline" key={bhk}>
@@ -611,7 +665,8 @@ const EstimatorClient = () => {
                 </div>
                 <div className="col-lg-4 col-md-4 col-12">
                   <div
-                    className={`card card_check_bhk ${
+                    // className={`card card_check_bhk ${
+                    className={`card card_check_bhk card-villa ${
                       home === "villa" ? "selected" : ""
                     }`}
                     onClick={() => handleHomeSelect("villa")}
@@ -628,8 +683,10 @@ const EstimatorClient = () => {
                         onClick={(e) => e.stopPropagation()}
                       />
                     </div>
-                    <HomeTypeImage src="/images/vill.jpeg" alt="Villa" />
-                    <h5 className="pt-3 text-center">Villa</h5>
+                    {/* <HomeTypeImage src="/images/vill.jpeg" alt="Villa" /> */}
+                    <HomeTypeImage src={cms?.villa_image || "/images/vill.jpeg"} alt={cms?.villa_image_alt || "Villa"} scale={cms?.villa_image_size} />
+                    {/* <h5 className="pt-3 text-center">Villa</h5> */}
+                    <VillaHeadingTag className="pt-3 text-center">{cms?.villa_heading || "Villa"}</VillaHeadingTag>
                     <div className="m-auto my-3 text-center">
                       {["1bhk", "2bhk", "3bhk", "4bhk"].map((bhk) => (
                         <div className="form-check form-check-inline" key={bhk}>
@@ -655,7 +712,8 @@ const EstimatorClient = () => {
                 </div>
                 <div className="col-lg-4 col-md-4 col-12">
                   <div
-                    className={`card card_check_bhk ${
+                    // className={`card card_check_bhk ${
+                    className={`card card_check_bhk card-flat ${
                       home === "flat" ? "selected" : ""
                     }`}
                     onClick={() => handleHomeSelect("flat")}
@@ -672,8 +730,10 @@ const EstimatorClient = () => {
                         onClick={(e) => e.stopPropagation()}
                       />
                     </div>
-                    <HomeTypeImage src="/images/vill.jpeg" alt="flat" />
-                    <h5 className="pt-3 text-center">Flat</h5>
+                    {/* <HomeTypeImage src="/images/vill.jpeg" alt="flat" /> */}
+                    <HomeTypeImage src={cms?.flat_image || "/images/vill.jpeg"} alt={cms?.flat_image_alt || "flat"} scale={cms?.flat_image_size} />
+                    {/* <h5 className="pt-3 text-center">Flat</h5> */}
+                    <FlatHeadingTag className="pt-3 text-center">{cms?.flat_heading || "Flat"}</FlatHeadingTag>
                     <div className="m-auto my-3 text-center">
                       {["1bhk", "2bhk", "3bhk", "4bhk"].map((bhk) => (
                         <div className="form-check form-check-inline" key={bhk}>

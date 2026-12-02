@@ -1,15 +1,22 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, BadRequestException, Request, UseGuards } from '@nestjs/common';
 import { CmsParentChildService } from './cms_parent_child.service';
+import { MediaLibraryDeleteService } from './media-library-delete.service';
 import { CreateCmsParentChildDto } from './dto/create-cms_parent_child.dto';
 import { UpdateCmsParentChildDto } from './dto/update-cms_parent_child.dto';
 import { PageType } from './entities/cms_parent_child.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '@nestjs/passport';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Role } from '../auth/enums/role.enum';
 import { ensureCmsDeletePermission } from '../auth/utils/cms-access.util';
 
 @Controller('cms-parent-child')
 export class CmsParentChildController {
-  constructor(private readonly cmsParentChildService: CmsParentChildService) {}
+  constructor(
+    private readonly cmsParentChildService: CmsParentChildService,
+    private readonly mediaLibraryDeleteService: MediaLibraryDeleteService,
+  ) {}
 
   @UseGuards(AuthGuard('jwt'))
   @Post('upload-image')
@@ -29,27 +36,14 @@ export class CmsParentChildController {
   cloneDataToNoida() {
     return this.cmsParentChildService.duplicateGurugramToNoidaExtension();
   }
-  
-  //  @Get('clone-gurugram-to-faridabad')
-  // cloneData() {
-  //   return this.cmsParentChildService.duplicateGurugramToFaridabad();
-  // }
-  // --- NEW: Media Library Endpoint ---
+
+  // Media Library endpoints.
   @Get('media-library')
   getMediaLibrary() {
     return this.cmsParentChildService.getAllMedia();
   }
 
-  // @UseGuards(AuthGuard('jwt'))
-  // @Patch('media-library/:filename/alt')
-  // updateMediaAlt(
-  //   @Param('filename') targetFilename: string,
-  //   @Body('alt_text') altText: string,
-  // ) {
-  //   return this.cmsParentChildService.updateMediaAlt(targetFilename, altText);
-  // }
-
-    @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'))
   @Patch('media-library/:filename/alt')
   updateMediaAlt(
     @Param('filename') targetFilename: string,
@@ -59,27 +53,25 @@ export class CmsParentChildController {
     return this.cmsParentChildService.updateMediaAlt(targetFilename, altText, folder);
   }
 
-    @Get('media-library/alt-map')
+  @Get('media-library/alt-map')
   getAltMap() {
     return this.cmsParentChildService.getAltMap();
   }
 
-  // --- NEW: Image Replacement Without URL Change ---
-  // @UseGuards(AuthGuard('jwt'))
-  // @Post('replace-image/:filename')
-  // @UseInterceptors(FileInterceptor('image'))
-  // replaceImage(
-  //   @Param('filename') targetFilename: string,
-  //   @UploadedFile() file: Express.Multer.File,
-  //   @Body('alt_text') altText?: string,
-  // ) {
-  //   if (!file) {
-  //     throw new BadRequestException('No new file uploaded for replacement');
-  //   }
-  //   return this.cmsParentChildService.replaceExistingImage(targetFilename, file, altText);
-  // }
+  // Permanent media deletion is restricted to Admin role on the server.
+  // The folder is supplied separately because filenames may repeat in
+  // different upload folders.
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.Admin)
+  @Delete('media-library/:filename')
+  deleteMedia(
+    @Param('filename') filename: string,
+    @Body('folder') folder?: string,
+  ) {
+    return this.mediaLibraryDeleteService.deleteMedia(filename, folder);
+  }
 
-    @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'))
   @Post('replace-image/:filename')
   @UseInterceptors(FileInterceptor('image'))
   replaceImage(
@@ -135,21 +127,12 @@ export class CmsParentChildController {
     @Body() updateCmsParentChildDto: UpdateCmsParentChildDto,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    // const imagePath = file ? file.path : null;
-    // const childContentIndex = updateCmsParentChildDto.childContentIndex;
-    // const updateData = {
-    //   title: updateCmsParentChildDto.title,
-    //   description: updateCmsParentChildDto.description,
-    //   image: imagePath,
-    // };
-    // return this.cmsParentChildService.update(+id, updateData);
     const imagePath = file ? file.path : null;
-const childContentIndex = updateCmsParentChildDto.childContentIndex;
-const updateData = {
-  ...updateCmsParentChildDto,
-  image: imagePath,
-};
-return this.cmsParentChildService.update(+id, updateData);
+    const updateData = {
+      ...updateCmsParentChildDto,
+      image: imagePath,
+    };
+    return this.cmsParentChildService.update(+id, updateData);
   }
 
   @UseGuards(AuthGuard('jwt'))
@@ -158,7 +141,7 @@ return this.cmsParentChildService.update(+id, updateData);
   async updateChildImage(
     @Param('id') id: string,
     @Body('childImageIndex') childImageIndex: number,
-     @Body('image_alt') imageAlt: string | undefined,
+    @Body('image_alt') imageAlt: string | undefined,
     @UploadedFile() file: Express.Multer.File,
   ) {
     const imagePath = file ? file.path : null;
@@ -171,7 +154,4 @@ return this.cmsParentChildService.update(+id, updateData);
     ensureCmsDeletePermission(req.user);
     return this.cmsParentChildService.remove(+id);
   }
-
-  // --- MAGIC CLONE ENDPOINT ---
-  
 }

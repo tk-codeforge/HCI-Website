@@ -29,6 +29,19 @@ async function getSeoData() {
   }
 }
 
+async function getEstimatorCms() {
+  try {
+    const res = await fetch(`${getBaseUrl()}/estimator-home-page`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (err) {
+    console.error("Estimator CMS Fetch Error:", err);
+    return null;
+  }
+}
+
 export async function generateMetadata() {
   const seo = await getSeoData();
 
@@ -71,12 +84,14 @@ const ogDescription = seo?.og_description || description;
 
 export default async function Estimater() {
   const seo = await getSeoData();
+  const cms = await getEstimatorCms();
   return (
     <MainLayout>
       <JsonLd data={seo?.custom_schema} />
       {/* 🌟 Wrapped in Suspense to safely use search parameters */}
-      <Suspense fallback={<div className="text-center p-5 mt-5">Loading Calculator...</div>}>
-        <EstimatorClient />
+      <Suspense fallback={<div className="text-center p-5 mt-5"> </div>}>
+        {/* <EstimatorClient /> */}
+        <EstimatorClient cms={cms} />
       </Suspense>
     </MainLayout>
   );

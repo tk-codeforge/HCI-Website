@@ -7,11 +7,14 @@ import {
   webpNegotiationMiddleware,
 } from './common/middleware/webp-negotiation.middleware';
 
+import { getUploadsRoot } from './common/utils/uploads-path';
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
     // Serve optimized WebP images through existing image URLs.
-const uploadsRoot = join(__dirname, '..', 'uploads');
+// const uploadsRoot = join(__dirname, '..', 'uploads');
+
+const uploadsRoot = getUploadsRoot();
 
 app.use(
   '/uploads',

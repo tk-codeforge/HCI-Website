@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CmsParentChildService } from './cms_parent_child.service';
 import { CmsParentChildController } from './cms_parent_child.controller';
+import { MediaLibraryDeleteService } from './media-library-delete.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CmsParentChild } from './entities/cms_parent_child.entity';
 import { MediaAsset } from './entities/media-asset.entity';
@@ -22,6 +23,6 @@ import { extname } from 'path';
     }),
   ],
   controllers: [CmsParentChildController],
-  providers: [CmsParentChildService],
+  providers: [CmsParentChildService, MediaLibraryDeleteService],
 })
 export class CmsParentChildModule {}
