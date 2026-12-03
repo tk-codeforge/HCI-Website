@@ -1,3 +1,4 @@
+import { json, urlencoded } from 'express';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
@@ -10,6 +11,9 @@ import {
 import { getUploadsRoot } from './common/utils/uploads-path';
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
+
+    app.use(json({ limit: '5mb' }));
+app.use(urlencoded({ extended: true, limit: '5mb' }));
 
     // Serve optimized WebP images through existing image URLs.
 // const uploadsRoot = join(__dirname, '..', 'uploads');
