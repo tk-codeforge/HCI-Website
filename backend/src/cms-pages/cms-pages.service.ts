@@ -9,6 +9,8 @@ import {
     resolvePublishStatus,
 } from '../auth/utils/cms-access.util';
 
+import { assertUrlAvailable, normalizeSlug } from '../url-check/url-check.util';
+
 @Injectable()
 export class CmsPagesService {
     constructor(
@@ -71,8 +73,21 @@ export class CmsPagesService {
         return await this.cmsPageRepository.save(page);
     }
 
-    async updateSeoContent(id: number, seo_content: any, user?: any) {
+    // async updateSeoContent(id: number, seo_content: any, user?: any) {
+    //     const page = await this.findOne(id);
+        
+    //     page.seo_content = seo_content;
+
+       async updateSeoContent(id: number, seo_content: any, user?: any) {
         const page = await this.findOne(id);
+
+        // Duplicate URL guard: only when the slug is being changed to something new
+        const nextSlug = normalizeSlug(seo_content?.slug, 'page');
+        const currentSlug = normalizeSlug((page.seo_content as any)?.slug, 'page');
+        if (nextSlug && nextSlug !== currentSlug) {
+            await assertUrlAvailable(this.cmsPageRepository.manager, 'page', nextSlug, id);
+        }
+
         page.seo_content = seo_content;
         if (!canPublishCmsContent(user) && page.status === CmsStatus.Published) {
             page.status = CmsStatus.Pending;

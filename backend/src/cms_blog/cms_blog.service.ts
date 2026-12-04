@@ -7,6 +7,7 @@ import { CmsBlogVersion } from './entities/cms_blog_version.entity';
 import { Repository } from 'typeorm';
 import { CmsStatus } from '../auth/enums/cms-status.enum';
 import { canPublishCmsContent, resolvePublishStatus } from '../auth/utils/cms-access.util';
+import { assertUrlAvailable, normalizeSlug } from '../url-check/url-check.util';
 
 @Injectable()
 export class CmsBlogService {
@@ -211,9 +212,20 @@ export class CmsBlogService {
     return this.formatBlog(updatedBlog);
   }
 
+  // async updateSeoContent(id: number, seo_content: any, user?: any) {
+  //   const blog = await this.cmsBlogRepository.findOneBy({ id });
+  //   if (!blog) throw new NotFoundException(`Blog with id ${id} not found`);
+
   async updateSeoContent(id: number, seo_content: any, user?: any) {
     const blog = await this.cmsBlogRepository.findOneBy({ id });
     if (!blog) throw new NotFoundException(`Blog with id ${id} not found`);
+
+    // Duplicate URL guard: only when the slug is being changed to something new
+    const nextSlug = normalizeSlug(seo_content?.slug, 'blog');
+    const currentSlug = normalizeSlug((blog.seo_content as any)?.slug, 'blog');
+    if (nextSlug && nextSlug !== currentSlug) {
+      await assertUrlAvailable(this.cmsBlogRepository.manager, 'blog', nextSlug, id);
+    }
     
     const nextStatus = !canPublishCmsContent(user) && blog.status === CmsStatus.Published
         ? CmsStatus.Pending : blog.status;

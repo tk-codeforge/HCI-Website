@@ -12,6 +12,7 @@ import { Repository } from 'typeorm';
 import { Redirect } from './entity/redirect.entity';
 import { CreateRedirectDto } from './dto/create-redirect.dto';
 import { resolveBooleanPublishState } from '../auth/utils/cms-access.util';
+import { findNewUrlConflict } from '../url-check/url-check.util';
 
 @Injectable()
 export class RedirectsService {
@@ -128,10 +129,7 @@ private async checkDuplicateMapping(
   }
 }
 
-private async checkSlugConflict(
-  oldUrl: string,
-  newUrl: string,
-): Promise<void> {
+private async checkSlugConflict(oldUrl: string, newUrl: string, excludeId?: number, checkSite = true): Promise<void> {
 
   const requestedPaths = new Set([
     this.getPathname(oldUrl),
@@ -155,6 +153,16 @@ private async checkSlugConflict(
       );
     }
   }
+  if (checkSite) {
+    const conflict = await findNewUrlConflict(
+      this.redirectRepository.manager,
+      newUrl,
+      excludeId,
+    );
+    if (conflict) {
+      throw new ConflictException(conflict.message);
+    }
+  }
 }
 
 async checkMapping(
@@ -162,7 +170,7 @@ async checkMapping(
   newUrlInput: string,
   excludeId?: number,
 ) {
-  try {
+    try {
     const oldUrl = await this.formatInternalUrl(oldUrlInput);
     const newUrl = await this.formatInternalUrl(newUrlInput);
 
@@ -172,10 +180,7 @@ async checkMapping(
       excludeId,
     );
 
-    await this.checkSlugConflict(
-      oldUrl,
-      newUrl,
-    );
+    await this.checkSlugConflict(oldUrl, newUrl, excludeId);
 
     return {
       available: true,
@@ -433,10 +438,19 @@ async checkMapping(
     );
   }
 
-  if (is_url_rewrite) {
+  // if (is_url_rewrite) {
+  //   await this.checkSlugConflict(
+  //     old_url,
+  //     new_url,
+  //   );
+  // }
+
+    if (is_url_rewrite) {
     await this.checkSlugConflict(
       old_url,
       new_url,
+      id,
+      old_url !== redirect.old_url || new_url !== redirect.new_url,
     );
   }
 

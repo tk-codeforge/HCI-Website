@@ -107,6 +107,7 @@ export const ADMIN_MENU_ITEMS = [
     { name: "Popup Manager", url: "/cms/popup-manager", group: "Main Menu", adminOnly: true },
 
     // CORE SETUP
+    { name: "All Pages & Blogs", url: "/cms/all-urls", group: "Core Setup" },
     { name: "Create Custom Page", url: "/cms/pages", group: "Core Setup" },
     { name: "City Management", url: "/cms/city", group: "Core Setup" },
     { name: "Media Library", url: "/cms/media-library", group: "Core Setup" },
