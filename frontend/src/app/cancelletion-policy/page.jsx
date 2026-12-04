@@ -532,7 +532,7 @@ export default async function CancelletionPolicy() {
       <section className="policy-content my-5 py-4">
         <div className="container">
           {/* Introduction & Trust Section */}
-          <div className="text-center mb-5">
+          <div className="text-center">
             <HeadingTag className="fw-bold mb-3">{headingText}</HeadingTag>
             <SubheadingTag className="mb-4">
               <span>{subheadingText}</span>
