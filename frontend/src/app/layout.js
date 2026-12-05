@@ -117,6 +117,7 @@ import { Great_Vibes, Poppins, Outfit } from "next/font/google";
 import dynamic from "next/dynamic";
 import AddBootstrap from "./common/AdBoostrap";
 import DynamicTypography from "./common/DynamicTypography"; // Imported correctly!
+import GoogleTags from "./common/GoogleTags";
 
 const LazyToast = dynamic(() => import("./common/LazyToast"), { ssr: false });
 
@@ -214,7 +215,7 @@ export default function RootLayout({ children }) {
         {/* GTM + gtag.js: loaded after the window load event, when the browser is idle,
             instead of during hydration (<GoogleTagManager/> and <GoogleAnalytics/> can
             only run afterInteractive). One gtag.js load configures both Google IDs. */}
-        <Script id="gtm-loader" strategy="lazyOnload">
+        {/* <Script id="gtm-loader" strategy="lazyOnload">
           {`window.dataLayer=window.dataLayer||[];
 window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
 var f=document.getElementsByTagName('script')[0],j=document.createElement('script');
@@ -228,7 +229,9 @@ gtag('config', 'AW-11474758205');
 var g=document.createElement('script');g.async=true;
 g.src='https://www.googletagmanager.com/gtag/js?id=G-MJZK1MXG9E';
 document.head.appendChild(g);`}
-        </Script>
+        </Script> */}
+
+        <GoogleTags />
       </body>
     </html>
   );
