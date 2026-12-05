@@ -1,5 +1,6 @@
 import { getCanonicalUrl, getRobotsDirectives } from "@/utils/seoHelpers";
 import ThankYouClient from "./ThankYouClient";
+import MainLayout from "../layouts/MainLayout";
 
 // Regenerated in the background at most once a minute.
 export const revalidate = 60;
@@ -97,5 +98,9 @@ async function getThankYouCms() {
 
 export default async function ThankYouPage() {
   const initialData = await getThankYouCms();
-  return <ThankYouClient initialData={initialData} />;
+ return (
+    <MainLayout>
+      <ThankYouClient initialData={initialData} />
+    </MainLayout>
+  );
 }
