@@ -42,6 +42,9 @@ export class SiteSetting {
   @Column({ type: 'int', nullable: true, default: 7 })
   carousel_speed: number;
 
+    @Column({ type: 'json', nullable: true })
+  button_style: any;
+
   @UpdateDateColumn()
   updated_at: Date;
 }

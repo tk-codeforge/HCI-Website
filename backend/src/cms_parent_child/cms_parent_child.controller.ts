@@ -11,6 +11,69 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../auth/enums/role.enum';
 import { ensureCmsDeletePermission } from '../auth/utils/cms-access.util';
 
+import { diskStorage } from 'multer';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { getUploadsRoot } from '../common/utils/uploads-path';
+
+import { Query, StreamableFile } from '@nestjs/common';
+import { createReadStream } from 'node:fs';
+
+const mediaLibraryStorage = diskStorage({
+  destination: (req, file, cb) => {
+    try {
+      const uploadDir = path.join(
+        getUploadsRoot(),
+        'parent-child',
+      );
+
+      fs.mkdirSync(uploadDir, { recursive: true });
+
+      cb(null, uploadDir);
+    } catch (error) {
+      cb(error as Error, '');
+    }
+  },
+
+  filename: (req, file, cb) => {
+    try {
+      const uploadDir = path.join(
+        getUploadsRoot(),
+        'parent-child',
+      );
+
+      fs.mkdirSync(uploadDir, { recursive: true });
+
+      const extension = path.extname(file.originalname).toLowerCase();
+
+      const originalName = path.basename(
+        file.originalname,
+        path.extname(file.originalname),
+      );
+
+      const safeName = originalName
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/&/g, ' and ')
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .toLowerCase() || 'image';
+
+      let filename = `${safeName}${extension}`;
+      let counter = 2;
+
+      while (fs.existsSync(path.join(uploadDir, filename))) {
+        filename = `${safeName}-${counter}${extension}`;
+        counter++;
+      }
+
+      cb(null, filename);
+    } catch (error) {
+      cb(error as Error, '');
+    }
+  },
+});
+
 @Controller('cms-parent-child')
 export class CmsParentChildController {
   constructor(
@@ -20,16 +83,29 @@ export class CmsParentChildController {
 
   @UseGuards(AuthGuard('jwt'))
   @Post('upload-image')
-  @UseInterceptors(FileInterceptor('image'))
+  // @UseInterceptors(FileInterceptor('image'))
+
+  @UseInterceptors(
+  FileInterceptor('image', {
+    storage: mediaLibraryStorage,
+  }),
+)
   uploadImageOnly(
     @UploadedFile() file: Express.Multer.File,
     @Body('alt_text') altText: string,
+    @Body('title') title: string,
+@Body('description') description: string,
   ) {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
 
-    return this.cmsParentChildService.uploadMedia(file, altText);
+    return this.cmsParentChildService.uploadMedia(
+  file,
+  altText,
+  title,
+  description,
+);
   }
 
   @Get('clone-gurugram-to-noida')
@@ -154,4 +230,57 @@ export class CmsParentChildController {
     ensureCmsDeletePermission(req.user);
     return this.cmsParentChildService.remove(+id);
   }
+
+  @UseGuards(AuthGuard('jwt'))
+@Patch('media-library/:filename/details')
+updateMediaDetails(
+  @Param('filename') filename: string,
+  @Body() data: {
+    folder?: string;
+    alt_text: string;
+    title?: string;
+    description?: string;
+  },
+) {
+  return this.cmsParentChildService.updateMediaDetails(
+    filename,
+    data,
+  );
+}
+
+@UseGuards(AuthGuard('jwt'))
+@Patch('media-library/:filename/draft')
+updateMediaDraft(
+  @Param('filename') filename: string,
+  @Body('folder') folder: string,
+  @Body('is_draft') isDraft: boolean,
+) {
+  return this.cmsParentChildService.updateMediaDraft(
+    filename,
+    folder,
+    isDraft,
+  );
+}
+
+
+@UseGuards(AuthGuard('jwt'))
+@Get('media-library/:filename/preview')
+previewMedia(
+  @Param('filename') filename: string,
+  @Query('folder') folder: string,
+) {
+  const preview = this.cmsParentChildService.getMediaPreviewFile(
+    filename,
+    folder,
+  );
+
+  return new StreamableFile(
+    createReadStream(preview.filePath),
+    {
+      type: preview.mimeType,
+      disposition: 'inline',
+    },
+  );
+}
+
 }

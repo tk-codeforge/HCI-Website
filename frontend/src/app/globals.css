@@ -90,8 +90,8 @@ main {
 
 /* 1. Define the Bridge Variables (Defaults to Next.js optimized Poppins) */
 :root {
-  --dynamic-heading-font: var(--font-poppins), sans-serif;
-  --dynamic-paragraph-font: var(--font-poppins), sans-serif;
+  --dynamic-heading-font: var(--font-poppins, 'Poppins'), sans-serif;
+  --dynamic-paragraph-font: var(--font-poppins, 'Poppins'), sans-serif;
 }
 
 /* Ensure the layout takes up the full height of the viewport */
@@ -452,3 +452,39 @@ img, video, iframe {
     opacity: 0.95 !important;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
   }
+
+/* ==========================================================================
+   GLOBAL FONT FAMILY (CMS > Site Settings > Typography)
+   Everything below follows the font chosen in the CMS (--dynamic-heading-font /
+   --dynamic-paragraph-font, set in DynamicTypography.jsx). Nothing here hard-codes a font.
+   ========================================================================== */
+
+/* Bootstrap components (buttons, dropdowns, modals, accordions...) and react-toastify read these variables */
+:root {
+  --bs-body-font-family: var(--dynamic-paragraph-font);
+  --bs-font-sans-serif: var(--dynamic-paragraph-font);
+  --toastify-font-family: var(--dynamic-paragraph-font);
+}
+
+/* Form controls, their labels and placeholders (browsers do not always inherit the font into these) */
+label, legend, option, optgroup, .form-label, .form-text, .form-check-label,
+.form-control, .form-select, .input-group-text, .btn, .Toastify__toast, .Toastify__toast-body {
+  font-family: inherit;
+}
+input::placeholder,
+textarea::placeholder,
+.form-control::placeholder,
+input::file-selector-button {
+  font-family: inherit !important;
+}
+
+/* Inline tags inside a heading keep the heading font (the body-font rule above targets every span / a / div) */
+h1 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])),
+h2 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])),
+h3 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])),
+h4 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])),
+h5 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])),
+h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*="bi-"], [class*="icon"], [class*="material"], [class*="ri-"])) {
+  font-family: inherit;
+}
+

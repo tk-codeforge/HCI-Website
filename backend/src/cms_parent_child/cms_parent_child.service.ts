@@ -9,6 +9,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { getUploadsRoot } from '../common/utils/uploads-path';
+import { invalidateMediaDraftCache } from '../common/middleware/media-draft.middleware';
 
 @Injectable()
 export class CmsParentChildService {
@@ -175,6 +176,9 @@ export class CmsParentChildService {
       size_bytes: asset?.size_bytes ?? fileStats?.size ?? 0,
       created_at: asset?.created_at ?? fileStats?.birthtime ?? new Date(),
       updated_at: asset?.updated_at ?? fileStats?.mtime ?? new Date(),
+      title: asset?.title || '',
+description: asset?.description || '',
+is_draft: asset?.is_draft ?? false,
     };
   }
 
@@ -185,6 +189,8 @@ export class CmsParentChildService {
     originalName?: string | null;
     mimeType?: string | null;
     sizeBytes?: number | null;
+    title?: string | null;
+description?: string | null;
   }) {
     const folder = params.folder || this.mediaFolder;
     const existingAsset = await this.mediaAssetRepository.findOne({
@@ -227,10 +233,23 @@ export class CmsParentChildService {
       }
     }
 
+    if (params.title !== undefined) {
+  targetAsset.title = params.title?.trim() || null;
+}
+
+if (params.description !== undefined) {
+  targetAsset.description = params.description?.trim() || null;
+}
+
     return this.mediaAssetRepository.save(targetAsset);
   }
 
-  async uploadMedia(file: Express.Multer.File, altText: string) {
+  async uploadMedia(
+  file: Express.Multer.File,
+  altText: string,
+  title?: string,
+  description?: string,
+) {
     const trimmedAltText = altText?.trim();
 
     if (!trimmedAltText) {
@@ -244,6 +263,8 @@ export class CmsParentChildService {
       originalName: file.originalname,
       mimeType: file.mimetype,
       sizeBytes: file.size,
+      title,
+description,
     });
 
     return this.formatMediaResponse(file.filename, mediaAsset);
@@ -412,6 +433,166 @@ export class CmsParentChildService {
       media: this.formatMediaResponse(safeFilename, asset, fileStats, safeFolder),
     };
   }
+
+  async updateMediaDraft(
+  targetFilename: string,
+  folder: string | undefined,
+  isDraft: boolean,
+) {
+  if (typeof isDraft !== 'boolean') {
+    throw new BadRequestException('is_draft must be a boolean value');
+  }
+
+  const safeFolder = this.resolveFolder(folder);
+  const safeFilename = basename(targetFilename || '');
+
+  if (
+    !safeFilename ||
+    safeFilename !== targetFilename ||
+    safeFilename.startsWith('.')
+  ) {
+    throw new BadRequestException('Invalid media filename');
+  }
+
+  if (
+    safeFolder === 'parent-child' &&
+    safeFilename.toLowerCase() === 'default.png' &&
+    isDraft
+  ) {
+    throw new BadRequestException(
+      'The default placeholder image cannot be moved to Draft',
+    );
+  }
+
+  const uploadDir = this.ensureUploadDir(safeFolder);
+  const targetPath = path.resolve(uploadDir, safeFilename);
+
+  if (!fs.existsSync(targetPath)) {
+    throw new NotFoundException('Image not found');
+  }
+
+  const fileStats = fs.lstatSync(targetPath);
+
+  if (!fileStats.isFile() || fileStats.isSymbolicLink()) {
+    throw new BadRequestException('Invalid media file');
+  }
+
+  const existingAsset = await this.mediaAssetRepository.findOne({
+    where: {
+      filename: safeFilename,
+      folder: safeFolder,
+    },
+  });
+
+  const asset = await this.upsertMediaAsset({
+    filename: safeFilename,
+    folder: safeFolder,
+    altText: existingAsset?.alt_text ?? undefined,
+    originalName: existingAsset?.original_name || safeFilename,
+    mimeType: existingAsset?.mime_type || this.guessMimeType(safeFilename),
+    sizeBytes: fileStats.size,
+  });
+
+  asset.is_draft = isDraft;
+
+  const savedAsset = await this.mediaAssetRepository.save(asset);
+
+  invalidateMediaDraftCache(safeFolder, safeFilename);
+
+  return {
+    message: isDraft
+      ? 'Image moved to Draft successfully'
+      : 'Image published successfully',
+
+    media: this.formatMediaResponse(
+      safeFilename,
+      savedAsset,
+      fileStats,
+      safeFolder,
+    ),
+  };
+}
+
+getMediaPreviewFile(
+  targetFilename: string,
+  folder?: string,
+) {
+  const safeFolder = this.resolveFolder(folder);
+  const safeFilename = basename(targetFilename || '');
+
+  if (
+    !safeFilename ||
+    safeFilename !== targetFilename ||
+    safeFilename.startsWith('.')
+  ) {
+    throw new BadRequestException('Invalid media filename');
+  }
+
+  const uploadDir = this.ensureUploadDir(safeFolder);
+  const targetPath = path.resolve(uploadDir, safeFilename);
+
+  if (!fs.existsSync(targetPath)) {
+    throw new NotFoundException('Image not found');
+  }
+
+  const stats = fs.lstatSync(targetPath);
+
+  if (!stats.isFile() || stats.isSymbolicLink()) {
+    throw new BadRequestException('Invalid media file');
+  }
+
+  return {
+    filePath: targetPath,
+    mimeType: this.guessMimeType(safeFilename),
+  };
+}
+
+  async updateMediaDetails(
+  targetFilename: string,
+  data: {
+    folder?: string;
+    alt_text: string;
+    title?: string;
+    description?: string;
+  },
+) {
+  const folder = this.resolveFolder(data.folder);
+  const filename = basename(targetFilename);
+
+  const uploadDir = this.ensureUploadDir(folder);
+  const targetPath = path.join(uploadDir, filename);
+
+  if (!fs.existsSync(targetPath)) {
+    throw new NotFoundException('Image not found');
+  }
+
+  if (!data.alt_text?.trim()) {
+    throw new BadRequestException('Alt text is mandatory');
+  }
+
+  const stats = fs.statSync(targetPath);
+
+  const asset = await this.upsertMediaAsset({
+    filename,
+    folder,
+    altText: data.alt_text,
+    title: data.title ?? '',
+    description: data.description ?? '',
+    originalName: filename,
+    mimeType: this.guessMimeType(filename),
+    sizeBytes: stats.size,
+  });
+
+  return {
+    message: 'Image details updated successfully',
+    media: this.formatMediaResponse(
+      filename,
+      asset,
+      stats,
+      folder,
+    ),
+  };
+}
 
   async getAltMap() {
     const rows = await this.mediaAssetRepository.find({ select: ['filename', 'alt_text'] });

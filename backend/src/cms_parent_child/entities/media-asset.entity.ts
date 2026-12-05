@@ -28,4 +28,13 @@ export class MediaAsset {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+title: string;
+
+@Column({ type: 'text', nullable: true })
+description: string;
+
+@Column({ type: 'boolean', default: false })
+is_draft: boolean;
 }

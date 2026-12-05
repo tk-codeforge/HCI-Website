@@ -8,6 +8,12 @@ import {
   webpNegotiationMiddleware,
 } from './common/middleware/webp-negotiation.middleware';
 
+import { DataSource } from 'typeorm';
+
+import {
+  mediaDraftGuardMiddleware,
+} from './common/middleware/media-draft.middleware';
+
 import { getUploadsRoot } from './common/utils/uploads-path';
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -18,8 +24,25 @@ app.use(urlencoded({ extended: true, limit: '5mb' }));
     // Serve optimized WebP images through existing image URLs.
 // const uploadsRoot = join(__dirname, '..', 'uploads');
 
+// const uploadsRoot = getUploadsRoot();
+
+// app.use(
+//   '/uploads',
+//   webpNegotiationMiddleware(uploadsRoot),
+// );
+
+
 const uploadsRoot = getUploadsRoot();
 
+const dataSource = app.get(DataSource);
+
+// Check Draft status before WebP optimization.
+app.use(
+  '/uploads',
+  mediaDraftGuardMiddleware(dataSource, uploadsRoot),
+);
+
+// Existing WebP functionality remains unchanged.
 app.use(
   '/uploads',
   webpNegotiationMiddleware(uploadsRoot),
