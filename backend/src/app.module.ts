@@ -56,6 +56,7 @@ import { SlugEditModule } from './slug-edit/slug-edit.module';
 import { getUploadsRoot } from './common/utils/uploads-path';
 import { EstimatorHomePageModule } from './estimator-home-page/estimator-home-page.module';
 import { UrlCheckModule } from './url-check/url-check.module';
+import { LayoutTemplatesModule } from './layout-templates/layout-templates.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -123,6 +124,7 @@ import { UrlCheckModule } from './url-check/url-check.module';
      SlugEditModule,
      EstimatorHomePageModule,
          UrlCheckModule,
+         LayoutTemplatesModule,
   ],
   })
 export class AppModule {}

@@ -1,0 +1,69 @@
+/* Chatbot widget - every class is scoped by CSS modules, nothing here can affect other pages. */
+.wrap { position: relative; display: flex; justify-content: flex-end; }
+
+.launcher {
+  border: 0; border-radius: 50%; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #454038; color: #fff; cursor: pointer;
+}
+
+.tip {
+  position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+  background: #fff; color: #2b2b2b; font-size: 14px; font-weight: 600; white-space: nowrap;
+  padding: 9px 30px 9px 14px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  animation: hcbotPop .3s ease;
+}
+.tip::after {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; background: #fff;
+  transform: translateY(-50%) rotate(45deg); border-radius: 2px;
+}
+.tipBtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.tipClose {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; border: 0; border-radius: 50%; background: #f1f1f1; color: #666;
+  font-size: 12px; line-height: 1; cursor: pointer;
+}
+
+.panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 10001;
+  width: 360px; max-width: calc(100vw - 24px); height: 540px; max-height: calc(100vh - 40px);
+  display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.28); font-family: inherit; animation: hcbotPop .25s ease;
+}
+.head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #ff914d; color: #fff; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; }
+.title { flex: 1; font-weight: 700; font-size: 15px; line-height: 1.2; }
+.sub { font-weight: 400; font-size: 12px; opacity: .9; }
+.close { background: none; border: 0; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+
+.log { flex: 1; overflow-y: auto; padding: 14px; background: #faf7f4; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+.bot { align-self: flex-start; background: #fff; color: #2b2b2b; border: 1px solid #eee; border-bottom-left-radius: 4px; }
+.user { align-self: flex-end; background: #ff914d; color: #fff; border-bottom-right-radius: 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-self: flex-start; }
+.chip, .link {
+  border: 1px solid #ff914d; background: #fff; color: #d9691f; border-radius: 999px; padding: 7px 14px;
+  font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.chip:hover, .link:hover { background: #ff914d; color: #fff; }
+.chipWa { border-color: #25d366; color: #128c4a; }
+.chipWa:hover { background: #25d366; color: #fff; }
+
+.error { color: #c0392b; font-size: 12px; padding: 0 14px 6px; background: #fff; }
+.form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #eee; background: #fff; }
+.input { flex: 1; min-width: 0; border: 1px solid #ddd; border-radius: 999px; padding: 9px 14px; font-size: 16px; outline: none; }
+.input:focus { border-color: #ff914d; }
+.send { border: 0; border-radius: 999px; background: #ff914d; color: #fff; font-weight: 700; padding: 0 16px; cursor: pointer; }
+.send:disabled { opacity: .5; cursor: default; }
+
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: #555; background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 10px; }
+.consent a { color: #d9691f; }
+
+@keyframes hcbotPop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .panel, .tip { animation: none; } }
+
+@media (max-width: 768px) {
+  .panel { right: 0; bottom: 0; width: 100vw; max-width: 100vw; height: 82vh; max-height: 82vh; border-radius: 16px 16px 0 0; }
+  .tip { font-size: 13px; }
+}

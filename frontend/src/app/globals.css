@@ -488,3 +488,19 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
   font-family: inherit;
 }
 
+/* =====================================================================
+   Banner / hero sections: visitors cannot select or copy the text.
+   Text stays real HTML (not an image), so Google can still read it.
+   Form fields inside a hero and the admin CMS stay fully selectable.
+   ===================================================================== */
+:is(.home-hero, .city-hero, .hci-hero, .contact-hero, .hci-noida-hero, .hc_landing_ban1, .hc_landing_ban_2, .hc-banner-nocopy):not(.admin-layout-container *) {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:is(.home-hero, .city-hero, .hci-hero, .contact-hero, .hci-noida-hero, .hc_landing_ban1, .hc_landing_ban_2, .hc-banner-nocopy):not(.admin-layout-container *) :is(input, textarea, select, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
