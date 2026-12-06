@@ -1009,6 +1009,27 @@ slideData.title = typeof rawTitle === 'string' ? rawTitle.replace(/\u00a0/g, ' '
       slideData.text_color = updateCmsContentDto?.text_color || '#ffffff';
       slideData.is_active = updateCmsContentDto?.is_active !== 'false';
 
+      const num = (v: any) => { const n = parseFloat(v); return Number.isFinite(n) ? n : ''; };
+const bool = (v: any) => v === true || v === 'true';
+slideData.button_custom_position = bool(updateCmsContentDto?.button_custom_position);
+slideData.button_pos_x = num(updateCmsContentDto?.button_pos_x);
+slideData.button_pos_y = num(updateCmsContentDto?.button_pos_y);
+slideData.button_pos_x_mobile = num(updateCmsContentDto?.button_pos_x_mobile);
+slideData.button_pos_y_mobile = num(updateCmsContentDto?.button_pos_y_mobile);
+slideData.button_custom_style = bool(updateCmsContentDto?.button_custom_style);
+slideData.button_bg = updateCmsContentDto?.button_bg || '';
+slideData.button_text_color = updateCmsContentDto?.button_text_color || '';
+slideData.button_border_color = updateCmsContentDto?.button_border_color || '';
+slideData.button_hover_bg = updateCmsContentDto?.button_hover_bg || '';
+slideData.button_radius = num(updateCmsContentDto?.button_radius);
+slideData.button_custom_size = bool(updateCmsContentDto?.button_custom_size);
+slideData.button_font_size = num(updateCmsContentDto?.button_font_size);
+slideData.button_pad_y = num(updateCmsContentDto?.button_pad_y);
+slideData.button_pad_x = num(updateCmsContentDto?.button_pad_x);
+slideData.button_font_size_mobile = num(updateCmsContentDto?.button_font_size_mobile);
+slideData.button_pad_y_mobile = num(updateCmsContentDto?.button_pad_y_mobile);
+slideData.button_pad_x_mobile = num(updateCmsContentDto?.button_pad_x_mobile);
+
       if (action === 'add') {
         if (topIconPath) slideData.top_icon = basename(topIconPath);
         if (bannerImagePath) slideData.banner_image = basename(bannerImagePath);
