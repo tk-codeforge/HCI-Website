@@ -45,6 +45,9 @@ export class SiteSetting {
     @Column({ type: 'json', nullable: true })
   button_style: any;
 
+  @Column({ type: 'json', nullable: true })
+  form_settings: any;
+
   @UpdateDateColumn()
   updated_at: Date;
 }

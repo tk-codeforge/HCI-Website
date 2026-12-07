@@ -58,6 +58,8 @@ import { EstimatorHomePageModule } from './estimator-home-page/estimator-home-pa
 import { UrlCheckModule } from './url-check/url-check.module';
 import { LayoutTemplatesModule } from './layout-templates/layout-templates.module';
 import { BrandPartnersModule } from './brand-partners/brand-partners.module';
+import { ActivityLogModule } from './activity-log/activity-log.module';
+import { TrashModule } from './trash/trash.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -127,6 +129,8 @@ import { BrandPartnersModule } from './brand-partners/brand-partners.module';
          UrlCheckModule,
          LayoutTemplatesModule,
          BrandPartnersModule,
+         ActivityLogModule, 
+         TrashModule,
   ],
   })
 export class AppModule {}

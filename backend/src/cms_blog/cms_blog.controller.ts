@@ -105,6 +105,7 @@ export class CmsBlogController {
   @Delete(':id')
   remove(@Param('id') id: string, @Request() req) {
     ensureCmsDeletePermission(req.user);
-    return this.cmsBlogService.remove(+id);
+    // return this.cmsBlogService.remove(+id);
+    return this.cmsBlogService.remove(+id, req.user);
   }
 }

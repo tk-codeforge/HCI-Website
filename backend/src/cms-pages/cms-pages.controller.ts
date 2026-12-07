@@ -84,7 +84,11 @@ export class CmsPagesController {
     @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(Role.Admin)
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.cmsPagesService.remove(+id);
+    // remove(@Param('id') id: string) {
+    //     return this.cmsPagesService.remove(+id);
+    // }
+
+    remove(@Param('id') id: string, @Request() req) {
+        return this.cmsPagesService.remove(+id, req.user);
     }
 }

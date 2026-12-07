@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
 @Entity('cms_pages')
 export class CmsPage {
@@ -51,4 +51,10 @@ banner_image_alt: string;
 
     @UpdateDateColumn()
     updated_at: Date;
+
+    @DeleteDateColumn()
+    deleted_at: Date | null;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    deleted_by: string | null;
 }

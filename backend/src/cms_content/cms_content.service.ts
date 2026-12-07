@@ -1011,6 +1011,20 @@ slideData.title = typeof rawTitle === 'string' ? rawTitle.replace(/\u00a0/g, ' '
 
       const num = (v: any) => { const n = parseFloat(v); return Number.isFinite(n) ? n : ''; };
 const bool = (v: any) => v === true || v === 'true';
+
+const previousSlide = action === 'update' && itemIndex >= 0 && itemIndex < jsonContent.length
+  ? jsonContent[itemIndex]
+  : undefined;
+
+const showOn = (v: any, previousValue: any) =>
+  v === undefined || v === null || v === ''
+    ? (previousValue === undefined || previousValue === null ? true : bool(previousValue))
+    : bool(v);
+
+slideData.show_desktop = showOn(updateCmsContentDto?.show_desktop, previousSlide?.show_desktop);
+slideData.show_tablet = showOn(updateCmsContentDto?.show_tablet, previousSlide?.show_tablet);
+slideData.show_mobile = showOn(updateCmsContentDto?.show_mobile, previousSlide?.show_mobile);
+
 slideData.button_custom_position = bool(updateCmsContentDto?.button_custom_position);
 slideData.button_pos_x = num(updateCmsContentDto?.button_pos_x);
 slideData.button_pos_y = num(updateCmsContentDto?.button_pos_y);

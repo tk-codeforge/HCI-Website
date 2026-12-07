@@ -234,12 +234,20 @@ export class CmsBlogService {
     return { message: `SEO content for blog with id ${id} has been updated`, status: nextStatus };
   }
 
-  async remove(id: number) {
-    const blog = await this.cmsBlogRepository.findOneBy({ id });
-    if (!blog) throw new NotFoundException(`Blog with id ${id} not found`);
-    await this.cmsBlogRepository.delete(id);
-    return { message: `Blog with id ${id} has been removed` };
-  }
+  // async remove(id: number) {
+  //   const blog = await this.cmsBlogRepository.findOneBy({ id });
+  //   if (!blog) throw new NotFoundException(`Blog with id ${id} not found`);
+  //   await this.cmsBlogRepository.delete(id);
+  //   return { message: `Blog with id ${id} has been removed` };
+  // }
+
+  async remove(id: number, user?: any) {
+      const blog = await this.cmsBlogRepository.findOneBy({ id });
+      if (!blog) throw new NotFoundException(`Blog with id ${id} not found`);
+      await this.cmsBlogRepository.update(id, { deleted_by: user?.username ?? null });
+      await this.cmsBlogRepository.softDelete(id);
+      return { message: `Blog with id ${id} has been moved to Trash` };
+    }
 
   async getVersions(blogId: number) {
     return await this.cmsBlogVersionRepository.find({

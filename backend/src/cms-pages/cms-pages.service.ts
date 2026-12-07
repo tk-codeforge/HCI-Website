@@ -122,8 +122,16 @@ export class CmsPagesService {
         return await this.cmsPageRepository.save(newPage);
     }
 
-    async remove(id: number) {
+    // async remove(id: number) {
+    //     const page = await this.findOne(id);
+    //     return await this.cmsPageRepository.remove(page);
+    // }
+
+
+    async remove(id: number, user?: any) {
         const page = await this.findOne(id);
-        return await this.cmsPageRepository.remove(page);
+        await this.cmsPageRepository.update(id, { deleted_by: user?.username ?? null });
+        await this.cmsPageRepository.softDelete(id);
+        return page;
     }
 }
