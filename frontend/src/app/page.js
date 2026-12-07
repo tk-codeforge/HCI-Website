@@ -1,5 +1,50 @@
 // import MainLayout from "./layouts/MainLayout";
 // import Home from "./home/page";
+// import { getPageSEO } from "@/utils/getSEO";
+
+// // 🌟 1. Replace static metadata with dynamic generation
+// export async function generateMetadata() {
+//   const seoData = await getPageSEO("/", { revalidate: 60 }); // Fetch SEO for the home route
+
+//   // If no SEO data is found in CMS, return empty object to trigger layout.js fallbacks
+//   if (!seoData) return {};
+
+//   return {
+//     title: seoData.title,
+//     description: seoData.description,
+//     keywords: seoData.keywords,
+//     alternates: seoData.alternates,
+//     robots: seoData.robots,
+//     openGraph: seoData.openGraph,
+//     twitter: seoData.twitter,
+//   };
+// }
+
+// export default async function App() {
+//   // 🌟 2. Fetch SEO again to get the customSchema (Next.js deduplicates this fetch automatically)
+//   const seoData = await getPageSEO("/", { revalidate: 60 });
+
+//   return (
+//     <>
+//      {/* 🌟 3. Inject Custom Schema if the CMS user provided it */}
+//      {seoData?.customSchema && (
+//         <script
+//           type="application/ld+json"
+//           // dangerouslySetInnerHTML={{ __html: JSON.stringify(seoData.customSchema) }}
+//           dangerouslySetInnerHTML={{ __html: JSON.stringify(seoData.customSchema).replace(/</g, "\\u003c") }}
+//         />
+//      )}
+
+//      <MainLayout>
+//       <Home />
+//      </MainLayout>
+//     </>
+//   );
+// }
+
+
+// import MainLayout from "./layouts/MainLayout";
+// import Home from "./home/page";
 // // import BootstrapClient from/ "./common/BootstrapClient";
 
 // export const metadata = {
@@ -34,6 +79,7 @@
 //   );
 // }
 import MainLayout from "./layouts/MainLayout";
+import BrandPartnersSlider from "@/app/components/BrandPartnersSlider"; // Task 10: brand logo slider (CMS > Brand Partners)
 import Home from "./home/page";
 import { getPageSEO } from "@/utils/getSEO";
 
@@ -72,6 +118,7 @@ export default async function App() {
 
      <MainLayout>
       <Home />
+      <BrandPartnersSlider path="/" />
      </MainLayout>
     </>
   );

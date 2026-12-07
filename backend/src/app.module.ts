@@ -57,6 +57,7 @@ import { getUploadsRoot } from './common/utils/uploads-path';
 import { EstimatorHomePageModule } from './estimator-home-page/estimator-home-page.module';
 import { UrlCheckModule } from './url-check/url-check.module';
 import { LayoutTemplatesModule } from './layout-templates/layout-templates.module';
+import { BrandPartnersModule } from './brand-partners/brand-partners.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -125,6 +126,7 @@ import { LayoutTemplatesModule } from './layout-templates/layout-templates.modul
      EstimatorHomePageModule,
          UrlCheckModule,
          LayoutTemplatesModule,
+         BrandPartnersModule,
   ],
   })
 export class AppModule {}
