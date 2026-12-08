@@ -1378,7 +1378,7 @@ const CmsHomepageBanner = () => {
                                                 <input type="number" min="0" max="100" step="0.5" className="form-control" name="button_pos_x_mobile" value={formData.button_pos_x_mobile} onChange={handleInputChange} placeholder="same as desktop" /></div>
                                             <div className="col-md-3"><label className="form-label small mb-0">Mobile - Top (%)</label>
                                                 <input type="number" min="0" max="100" step="0.5" className="form-control" name="button_pos_y_mobile" value={formData.button_pos_y_mobile} onChange={handleInputChange} placeholder="same as desktop" /></div>
-                                            <div className="col-12"><small className="text-muted">Percent of the banner width/height; the button's <b>centre</b> sits at that point. E.g. Left 25 / Top 78 puts it under left-side text. Check the live site and adjust.</small></div>
+                                            <div className="col-12"><small className="text-muted">Percent of the banner width/height;the button&apos;s <b>centre</b> sits at that point. E.g. Left 25 / Top 78 puts it under left-side text. Check the live site and adjust.</small></div>
                                         </div>
                                     )}
 
@@ -1406,7 +1406,7 @@ const CmsHomepageBanner = () => {
 
                                     <div className="form-check form-switch mb-2">
                                         <input className="form-check-input" type="checkbox" name="button_custom_style" id="btnCustomStyle" checked={!!formData.button_custom_style} onChange={handleInputChange} />
-                                        <label className="form-check-label ms-2" htmlFor="btnCustomStyle">Use custom colours for this banner's button (instead of Global Site Settings)</label>
+                                        <label className="form-check-label ms-2" htmlFor="btnCustomStyle">Use custom colours for this banner&apos;s button (instead of Global Site Settings)</label>
                                     </div>
                                     {formData.button_custom_style && (
                                         <div className="row g-2">
