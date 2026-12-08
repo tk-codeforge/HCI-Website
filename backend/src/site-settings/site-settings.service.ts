@@ -28,6 +28,17 @@ export class SiteSettingsService {
   async updateSettings(updateData: any) {
     let settings = await this.getSettings();
     Object.assign(settings, updateData);
+
+    if (updateData.typography_scale) {
+  const clamp = (v: any, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(120, Math.max(10, n)) : d; };
+  const keys = ['h1','h2','h3','h4','h5','h6','body'];
+  const pick = (src: any = {}) => Object.fromEntries(keys.map(k => [k, clamp(src[k], 16)]));
+  updateData.typography_scale = {
+    enabled: updateData.typography_scale.enabled === true,
+    desktop: pick(updateData.typography_scale.desktop),
+    mobile: pick(updateData.typography_scale.mobile),
+  };
+}
     return this.siteSettingsRepo.save(settings);
   }
 }
