@@ -4,10 +4,16 @@ import { CreateSeoTagDto } from './dto/create-seo_tag.dto';
 import { UpdateSeoTagDto } from './dto/update-seo_tag.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { ensureCmsDeletePermission } from '../auth/utils/cms-access.util';
+ import { PageMediaService } from '../page-media/page-media.service';
 
 @Controller('seo-tag')
 export class SeoTagController {
-  constructor(private readonly seoTagService: SeoTagService) {}
+  // constructor(private readonly seoTagService: SeoTagService) {}
+
+  constructor(
+      private readonly seoTagService: SeoTagService,
+      private readonly pageMediaService: PageMediaService,
+    ) {}
 
   @UseGuards(AuthGuard('jwt'))
   @Post()
@@ -21,11 +27,19 @@ export class SeoTagController {
   }
 
   // 🌟 Endpoint to fetch by route path (Must be placed BEFORE ':id')
-  @Get('route')
-  findByRoute(@Query('path') path: string) {
-    if (!path) throw new BadRequestException('Path query parameter is required');
-    return this.seoTagService.findByPageName(path);
-  }
+  // @Get('route')
+  // findByRoute(@Query('path') path: string) {
+  //   if (!path) throw new BadRequestException('Path query parameter is required');
+  //   return this.seoTagService.findByPageName(path);
+  // }
+
+@Get('route')
+    async findByRoute(@Query('path') path: string) {
+      if (!path) throw new BadRequestException('Path query parameter is required');
+      const record = await this.seoTagService.findByPageName(path);
+      // Featured Image (CMS > Page Images & Devices) becomes the share image when no og_image is set
+      return this.pageMediaService.withFeaturedImage(record, path);
+    }
 
   @Get(':id')
   findOne(@Param('id') id: string) {

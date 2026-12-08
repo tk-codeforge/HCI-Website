@@ -60,6 +60,7 @@ import { LayoutTemplatesModule } from './layout-templates/layout-templates.modul
 import { BrandPartnersModule } from './brand-partners/brand-partners.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { TrashModule } from './trash/trash.module';
+import { PageMediaModule } from './page-media/page-media.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -131,6 +132,7 @@ import { TrashModule } from './trash/trash.module';
          BrandPartnersModule,
          ActivityLogModule, 
          TrashModule,
+         PageMediaModule,
   ],
   })
 export class AppModule {}

@@ -504,3 +504,12 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
   -moz-user-select: text;
   user-select: text;
 }
+
+/* =====================================================================
+   Show on devices (Desktop / Tablet / Mobile).
+   Any element with data-visible-<device>="false" is hidden on that device.
+   Same breakpoints as the page builder, blog and city pages.
+   ===================================================================== */
+@media (max-width: 767.98px) { [data-visible-mobile="false"]:not(.admin-layout-container *) { display: none !important; } }
+@media (min-width: 768px) and (max-width: 991.98px) { [data-visible-tablet="false"]:not(.admin-layout-container *) { display: none !important; } }
+@media (min-width: 992px) { [data-visible-desktop="false"]:not(.admin-layout-container *) { display: none !important; } }

@@ -54,6 +54,7 @@ const RESOURCE_TYPES: Record<string, string> = {
   // handled specially below
   'cms-parent-child': 'Content',
   trash: 'Trash',
+  'page-media': 'Image'
 };
 
 /** Never logged (no user change, or too noisy). */
@@ -67,7 +68,7 @@ const TABLES: Record<string, string> = {
 };
 
 const SENSITIVE_KEYS = new Set(['password', 'token', 'accesstoken', 'authorization']);
-const NAME_KEYS = ['title', 'name', 'heading', 'page_title', 'filename', 'first_name', 'username', 'email'];
+const NAME_KEYS = ['title', 'name', 'heading', 'page_title', 'filename', 'first_name', 'username', 'email', 'page_path'];
 
 @Injectable()
 export class ActivityLogInterceptor implements NestInterceptor {
