@@ -1010,16 +1010,28 @@ slideData.title = typeof rawTitle === 'string' ? rawTitle.replace(/\u00a0/g, ' '
       slideData.is_active = updateCmsContentDto?.is_active !== 'false';
 
       const num = (v: any) => { const n = parseFloat(v); return Number.isFinite(n) ? n : ''; };
-const bool = (v: any) => v === true || v === 'true';
+// const bool = (v: any) => v === true || v === 'true';
+
+const bool = (v: any) => {
+  const last = Array.isArray(v) ? v[v.length - 1] : v;
+  return last === true || last === 'true';
+};
 
 const previousSlide = action === 'update' && itemIndex >= 0 && itemIndex < jsonContent.length
   ? jsonContent[itemIndex]
   : undefined;
 
-const showOn = (v: any, previousValue: any) =>
-  v === undefined || v === null || v === ''
+// const showOn = (v: any, previousValue: any) =>
+//   v === undefined || v === null || v === ''
+//     ? (previousValue === undefined || previousValue === null ? true : bool(previousValue))
+//     : bool(v);
+
+const showOn = (v: any, previousValue: any) => {
+  const value = Array.isArray(v) ? v[v.length - 1] : v;
+  return value === undefined || value === null || value === ''
     ? (previousValue === undefined || previousValue === null ? true : bool(previousValue))
-    : bool(v);
+    : bool(value);
+};
 
 slideData.show_desktop = showOn(updateCmsContentDto?.show_desktop, previousSlide?.show_desktop);
 slideData.show_tablet = showOn(updateCmsContentDto?.show_tablet, previousSlide?.show_tablet);
