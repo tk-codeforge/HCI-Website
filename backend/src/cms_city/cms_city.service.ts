@@ -33,6 +33,45 @@ export class CmsCityService {
     private readonly cmsCityRepository: Repository<CmsCity>,
   ) {}
 
+
+  private sanitizeHeadingStyles(raw: unknown) {
+    const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+    const WEIGHTS = ['300', '400', '500', '600', '700', '800'];
+    const ALIGNS = ['left', 'center', 'right'];
+    const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+    const num = (v: any, min: number, max: number, dp = 1) => {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = Number(v);
+      if (!Number.isFinite(n)) return null;
+      const f = 10 ** dp;
+      return Math.round(Math.min(max, Math.max(min, n)) * f) / f;
+    };
+    const src: any = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const headings: any = src.headings && typeof src.headings === 'object' ? src.headings : {};
+    return {
+      enabled: src.enabled === true,
+      headings: Object.fromEntries(
+        HEADINGS.map((key) => {
+          const h: any = headings[key] && typeof headings[key] === 'object' ? headings[key] : {};
+          const color = typeof h.color === 'string' ? h.color.trim() : '';
+          return [
+            key,
+            {
+              fontSizeDesktop: num(h.fontSizeDesktop, 10, 120),
+              fontSizeMobile: num(h.fontSizeMobile, 10, 120),
+              color: HEX.test(color) ? color : '',
+              fontWeight: WEIGHTS.includes(String(h.fontWeight ?? '')) ? String(h.fontWeight) : '',
+              textAlign: ALIGNS.includes(String(h.textAlign ?? '')) ? String(h.textAlign) : '',
+              marginTop: num(h.marginTop, 0, 120),
+              marginBottom: num(h.marginBottom, 0, 120),
+              lineHeight: num(h.lineHeight, 0.8, 3, 2),
+            },
+          ];
+        }),
+      ),
+    };
+  }
+
   private parseCitySettings(
   value?: string,
 ): Record<string, unknown> | null {
@@ -60,7 +99,12 @@ export class CmsCityService {
     );
   }
 
-  return parsed as Record<string, unknown>;
+  // return parsed as Record<string, unknown>;
+  const settingsObject = parsed as Record<string, unknown>;
+if (settingsObject.headingStyles !== undefined) {
+  settingsObject.headingStyles = this.sanitizeHeadingStyles(settingsObject.headingStyles);
+}
+return settingsObject;
 }
 
   // async create(createCmsCityDto: CreateCmsCityDto, location_image: string | null, side_image: string | null, banner_image: string | null) {
