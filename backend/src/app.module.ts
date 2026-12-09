@@ -61,6 +61,8 @@ import { BrandPartnersModule } from './brand-partners/brand-partners.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { TrashModule } from './trash/trash.module';
 import { PageMediaModule } from './page-media/page-media.module';
+import { PinterestModule } from './pinterest/pinterest.module';
+import { LandingReplicaModule } from './landing-replica/landing-replica.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -133,6 +135,8 @@ import { PageMediaModule } from './page-media/page-media.module';
          ActivityLogModule, 
          TrashModule,
          PageMediaModule,
+         PinterestModule,
+          LandingReplicaModule,
   ],
   })
 export class AppModule {}
