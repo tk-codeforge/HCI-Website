@@ -42,6 +42,12 @@ export class CmsUsersController {
         return this.cmsUsersService.updateCmsPermissions(id, resolvedPermissions);
     }
 
+    @Patch(':id/session-timeout')
+    updateSessionTimeout(@Param('id', ParseIntPipe) id: number, @Body('hours') hours: any) {
+        if (hours === undefined || hours === null || hours === '') throw new BadRequestException('Session hours are required');
+        return this.cmsUsersService.updateSessionTimeout(id, Number(hours));
+    }
+
     @Patch(':id/status')
     updateStatus(@Param('id', ParseIntPipe) id: number, @Body('status') status: string) {
         if (!status) throw new BadRequestException('Status is required');

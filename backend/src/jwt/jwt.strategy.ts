@@ -1,11 +1,13 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtConstants } from './jwt.constants';
+import { UserRepository } from 'src/repositories/user.repository';
+import { getEffectiveCmsPermissions } from 'src/auth/utils/cms-access.util';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly userRepo: UserRepository) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -15,6 +17,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     // 🌟 FIX: Extract the role from the token and attach it to the request user object
+
+    if (!payload?.sub) {
+      return { userId: payload.sub, username: payload.username, role: payload.role, cms_permissions: payload.cms_permissions };
+    }
+
+    // Check the account on every request so Suspend Access, delete user and role/permission
+    // changes apply at once, not only at the next login.
+    const user = await this.userRepo.findOne({ where: { id: payload.sub } });
+    if (!user) throw new UnauthorizedException('This account no longer exists.');
+    if (user.status && user.status !== 'Active') {
+      throw new UnauthorizedException('Your CMS access is suspended. Please contact an administrator.');
+    }
     return { 
       userId: payload.sub, 
       username: payload.username,

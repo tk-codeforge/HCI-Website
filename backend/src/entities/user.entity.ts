@@ -75,6 +75,9 @@ export class User {
     canDelete: boolean;
   };
 
+  @Column({ type: 'int', default: 8 })
+  session_timeout_hours: number;
+
   @Column({ type: 'simple-json', nullable: true })
   savedPaymentMethods: string[];
 

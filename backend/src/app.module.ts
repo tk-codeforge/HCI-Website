@@ -63,6 +63,8 @@ import { TrashModule } from './trash/trash.module';
 import { PageMediaModule } from './page-media/page-media.module';
 import { PinterestModule } from './pinterest/pinterest.module';
 import { LandingReplicaModule } from './landing-replica/landing-replica.module';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { RoleAccessInterceptor } from './auth/guards/roles.guard';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -138,5 +140,6 @@ import { LandingReplicaModule } from './landing-replica/landing-replica.module';
          PinterestModule,
           LandingReplicaModule,
   ],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: RoleAccessInterceptor }],
   })
 export class AppModule {}

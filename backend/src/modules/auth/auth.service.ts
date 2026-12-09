@@ -9,7 +9,7 @@ import { LoginUserDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register.dto';
 import { UserRepository } from 'src/repositories/user.repository';
 import * as bcrypt from 'bcryptjs';
-import { getEffectiveCmsPermissions } from 'src/auth/utils/cms-access.util';
+import { getEffectiveCmsPermissions, normalizeSessionHours } from 'src/auth/utils/cms-access.util';
 
 @Injectable()
 export class AuthService {
@@ -47,7 +47,10 @@ export class AuthService {
             role: user.role || 'User', // Default to User if none exists
             cms_permissions: cmsPermissions,
         };
-        const token = this.jwtService.sign(payload);
+        // const token = this.jwtService.sign(payload);
+
+         const sessionHours = normalizeSessionHours(user.session_timeout_hours);
+        const token = this.jwtService.sign(payload, { expiresIn: `${sessionHours}h` });
 
         const { password: _, ...userWithoutPassword } = user;
 

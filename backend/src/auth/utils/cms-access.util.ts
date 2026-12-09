@@ -2,6 +2,97 @@ import { ForbiddenException } from '@nestjs/common';
 import { CmsStatus } from '../enums/cms-status.enum';
 import { Role } from '../enums/role.enum';
 
+
+// CMS roles. Writer and SEO are "locked": they can never publish or delete.
+export const CMS_ROLES: Role[] = [Role.Admin, Role.Editor, Role.Writer, Role.SEO];
+export const LOCKED_CMS_ROLES: Role[] = [Role.Writer, Role.SEO];
+
+export function normalizeCmsRole(role?: string): Role {
+  const wanted = String(role || '').trim().toLowerCase();
+  return CMS_ROLES.find((r) => r.toLowerCase() === wanted) ?? Role.Editor;
+}
+
+// Login length (hours) an admin can give each team member.
+export const SESSION_HOURS = [1, 2, 4, 8, 12, 24];
+export const DEFAULT_SESSION_HOURS = 8;
+
+export function normalizeSessionHours(hours?: any): number {
+  const parsed = Number(hours);
+  return SESSION_HOURS.includes(parsed) ? parsed : DEFAULT_SESSION_HOURS;
+}
+
+/**
+ * What the locked roles (Writer, SEO) may do on the API.
+ * Admin and Editor are NOT checked here - they keep working exactly as before.
+ *
+ * Paths are matched on the first segments of the URL, e.g. 'cms-blog' covers
+ * /cms-blog, /cms-blog/123, /cms-blog/auto-save ...
+ *
+ * Publish and delete are NOT decided here: they stay with canPublish / canDelete,
+ * which are always false for Writer and SEO (see normalizeCmsPermissions).
+ */
+
+// Areas a role may CHANGE (POST / PUT / PATCH / DELETE). Everything else is read-only for them.
+const WRITE_ALLOWED: Record<string, string[]> = {
+  [Role.Writer]: [
+    'cms-blog',                       // blog posts, drafts, auto-save, versions
+    'cms-parent-child/upload-image',  // image upload inside the editor
+    'cms-parent-child/media-library', // alt text / details of uploaded images
+    'auth',
+  ],
+  [Role.SEO]: [
+    'seo-tag',
+    'redirects',
+    'slug-edit',
+    'url-check',
+    'robots-txt',
+    'cms-blog/seo-content',           // SEO fields of a blog only
+    'cms-parent-child/media-library', // image alt text
+    'auth',
+  ],
+};
+
+// Areas the locked roles may not even read.
+const READ_DENIED = ['cms-users', 'users', 'activity-log', 'trash'];
+
+function normalizePath(url: string): string {
+  return String(url || '')
+    .split('?')[0]
+    .replace(/^\/+|\/+$/g, '')
+    .toLowerCase();
+}
+
+function matches(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
+export function checkRoleAccess(
+  role: string | undefined,
+  method: string,
+  url: string,
+): { allowed: boolean; message?: string } {
+  const allowedWrites = WRITE_ALLOWED[role as string];
+  if (!allowedWrites) return { allowed: true }; // not a locked role
+
+  const path = normalizePath(url);
+  const isRead = ['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase());
+
+  if (isRead) {
+    if (READ_DENIED.some((p) => matches(path, p))) {
+      return { allowed: false, message: `Your ${role} role cannot open this section.` };
+    }
+    return { allowed: true };
+  }
+
+  if (allowedWrites.some((p) => matches(path, p))) return { allowed: true };
+
+  return {
+    allowed: false,
+    message: `Your ${role} role is not allowed to change this section. Please contact an administrator.`,
+  };
+}
+
+
 export type CmsPermissions = {
   canPublish: boolean;
   canDelete: boolean;
@@ -26,6 +117,11 @@ export function normalizeCmsPermissions(
   if (normalizedRole === Role.Admin.toLowerCase()) {
     return { ...DEFAULT_ADMIN_CMS_PERMISSIONS };
   }
+
+  if (LOCKED_CMS_ROLES.some((r) => r.toLowerCase() === normalizedRole)) {
+    return { canPublish: false, canDelete: false };
+  }
+
 
   return {
     canPublish: Boolean(permissions?.canPublish),

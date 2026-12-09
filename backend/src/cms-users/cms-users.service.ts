@@ -9,10 +9,16 @@ import {
     getDefaultCmsPermissions,
     getEffectiveCmsPermissions,
     normalizeCmsPermissions,
+    normalizeCmsRole,
+    normalizeSessionHours,
+    SESSION_HOURS,
+    CMS_ROLES,
 } from 'src/auth/utils/cms-access.util';
 
 @Injectable()
 export class CmsUsersService {
+
+    static readonly SESSION_HOURS = SESSION_HOURS;
     constructor(
         @InjectRepository(User)
         private readonly cmsUserRepo: Repository<User>,
@@ -36,7 +42,9 @@ export class CmsUsersService {
         }
 
         const hashedPassword = await bcrypt.hash(userData.password, 10);
-        const normalizedRole = userData.role === Role.Admin ? Role.Admin : Role.Editor;
+        // const normalizedRole = userData.role === Role.Admin ? Role.Admin : Role.Editor;
+
+        const normalizedRole = normalizeCmsRole(userData.role);
 
         // 🌟 THE FIX: Explicitly mapping the NOT NULL database columns
         const newUser = this.cmsUserRepo.create({
@@ -48,6 +56,7 @@ export class CmsUsersService {
             dateOfBirth: userData.dateOfBirth || new Date(), 
             isVerified: true,
             status: 'Active',
+            session_timeout_hours: normalizeSessionHours(userData.session_timeout_hours),
             password: hashedPassword,
             cms_permissions: normalizeCmsPermissions(userData.cms_permissions, normalizedRole),
         } as Partial<User>);
@@ -58,7 +67,8 @@ export class CmsUsersService {
 
     async findAll(): Promise<User[]> {
         const users = await this.cmsUserRepo.find({ 
-            where: [ { role: 'Admin' }, { role: 'Editor' } ],
+            // where: [ { role: 'Admin' }, { role: 'Editor' } ],
+            where: CMS_ROLES.map((role) => ({ role })),
             order: { createdAt: 'DESC' } 
         });
 
@@ -69,7 +79,10 @@ export class CmsUsersService {
         const user = await this.cmsUserRepo.findOneBy({ id });
         if (!user) throw new NotFoundException('User not found');
         
-        const normalizedRole = role === Role.Admin ? Role.Admin : Role.Editor;
+        // const normalizedRole = role === Role.Admin ? Role.Admin : Role.Editor;
+        // user.role = normalizedRole;
+
+        const normalizedRole = normalizeCmsRole(role);
         user.role = normalizedRole;
         user.cms_permissions = getDefaultCmsPermissions(normalizedRole);
 
@@ -82,6 +95,19 @@ export class CmsUsersService {
         if (!user) throw new NotFoundException('User not found');
 
         user.cms_permissions = normalizeCmsPermissions(cmsPermissions, user.role);
+        const savedUser = await this.cmsUserRepo.save(user as any);
+        return this.serializeCmsUser(savedUser as User);
+    }
+
+    async updateSessionTimeout(id: number, hours: number): Promise<User> {
+        const parsed = Number(hours);
+        if (!SESSION_HOURS.includes(parsed)) {
+            throw new BadRequestException(`Session time must be one of: ${SESSION_HOURS.join(', ')} hours.`);
+        }
+        const user = await this.cmsUserRepo.findOneBy({ id });
+        if (!user) throw new NotFoundException('User not found');
+
+        user.session_timeout_hours = parsed;
         const savedUser = await this.cmsUserRepo.save(user as any);
         return this.serializeCmsUser(savedUser as User);
     }
