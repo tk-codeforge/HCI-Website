@@ -24,12 +24,29 @@ export class CmsUsersService {
         private readonly cmsUserRepo: Repository<User>,
     ) {}
 
-    private serializeCmsUser(user: User): User {
-        return {
-            ...user,
-            cms_permissions: getEffectiveCmsPermissions(user),
-        } as User;
+    // private serializeCmsUser(user: User): User {
+    //     return {
+    //         ...user,
+    //         cms_permissions: getEffectiveCmsPermissions(user),
+    //     } as User;
+    // }
+
+    private async ensureNotLastActiveAdmin(user: User) {
+    const isActiveAdmin = user.role === Role.Admin && (user.status || 'Active') === 'Active';
+    if (!isActiveAdmin) return;
+    const activeAdmins = await this.cmsUserRepo.count({ where: { role: Role.Admin, status: 'Active' } });
+    if (activeAdmins <= 1) {
+        throw new BadRequestException('At least one active Admin is required.');
     }
+}
+
+    private serializeCmsUser(user: User): User {
+    const { password, ...safeUser } = user as any; // never send the hash to the browser
+    return {
+        ...safeUser,
+        cms_permissions: getEffectiveCmsPermissions(user),
+    } as User;
+}
 
     async create(userData: any): Promise<User> {
         // Check if email OR username already exists
@@ -75,20 +92,35 @@ export class CmsUsersService {
         return users.map((user) => this.serializeCmsUser(user));
     }
 
-    async updateRole(id: number, role: string): Promise<User> {
-        const user = await this.cmsUserRepo.findOneBy({ id });
-        if (!user) throw new NotFoundException('User not found');
+    // async updateRole(id: number, role: string): Promise<User> {
+    //     const user = await this.cmsUserRepo.findOneBy({ id });
+    //     if (!user) throw new NotFoundException('User not found');
         
-        // const normalizedRole = role === Role.Admin ? Role.Admin : Role.Editor;
-        // user.role = normalizedRole;
+    //     // const normalizedRole = role === Role.Admin ? Role.Admin : Role.Editor;
+    //     // user.role = normalizedRole;
 
-        const normalizedRole = normalizeCmsRole(role);
-        user.role = normalizedRole;
-        user.cms_permissions = getDefaultCmsPermissions(normalizedRole);
+    //     const normalizedRole = normalizeCmsRole(role);
+    //     user.role = normalizedRole;
+    //     user.cms_permissions = getDefaultCmsPermissions(normalizedRole);
 
-        const savedUser = await this.cmsUserRepo.save(user as any);
-        return this.serializeCmsUser(savedUser as User);
-    }
+    //     const savedUser = await this.cmsUserRepo.save(user as any);
+    //     return this.serializeCmsUser(savedUser as User);
+    // }
+
+    async updateRole(id: number, role: string, actorId?: number): Promise<User> {
+    if (id === actorId) throw new BadRequestException('You cannot change your own role.');
+    const user = await this.cmsUserRepo.findOneBy({ id });
+    if (!user) throw new NotFoundException('User not found');
+
+    const normalizedRole = normalizeCmsRole(role);
+    if (normalizedRole !== Role.Admin) await this.ensureNotLastActiveAdmin(user);
+
+    user.role = normalizedRole;
+    user.cms_permissions = getDefaultCmsPermissions(normalizedRole);
+
+    const savedUser = await this.cmsUserRepo.save(user as any);
+    return this.serializeCmsUser(savedUser as User);
+}
 
     async updateCmsPermissions(id: number, cmsPermissions: Partial<CmsPermissions>): Promise<User> {
         const user = await this.cmsUserRepo.findOneBy({ id });
@@ -112,19 +144,44 @@ export class CmsUsersService {
         return this.serializeCmsUser(savedUser as User);
     }
 
-    async updateStatus(id: number, status: string): Promise<User> {
-        const user = await this.cmsUserRepo.findOneBy({ id });
-        if (!user) throw new NotFoundException('User not found');
+    // async updateStatus(id: number, status: string): Promise<User> {
+    //     const user = await this.cmsUserRepo.findOneBy({ id });
+    //     if (!user) throw new NotFoundException('User not found');
         
-        user.status = status;
-        const savedUser = await this.cmsUserRepo.save(user as any);
-        return this.serializeCmsUser(savedUser as User);
-    }
+    //     user.status = status;
+    //     const savedUser = await this.cmsUserRepo.save(user as any);
+    //     return this.serializeCmsUser(savedUser as User);
+    // }
 
-    async remove(id: number): Promise<void> {
-        const user = await this.cmsUserRepo.findOneBy({ id });
-        if (!user) throw new NotFoundException('User not found');
+    // async remove(id: number): Promise<void> {
+    //     const user = await this.cmsUserRepo.findOneBy({ id });
+    //     if (!user) throw new NotFoundException('User not found');
         
-        await this.cmsUserRepo.remove(user);
+    //     await this.cmsUserRepo.remove(user);
+    // }
+
+
+    async updateStatus(id: number, status: string, actorId?: number): Promise<User> {
+    if (!['Active', 'Suspended'].includes(status)) {
+        throw new BadRequestException("Status must be 'Active' or 'Suspended'.");
     }
+    if (id === actorId) throw new BadRequestException('You cannot change your own access.');
+    const user = await this.cmsUserRepo.findOneBy({ id });
+    if (!user) throw new NotFoundException('User not found');
+
+    if (status === 'Suspended') await this.ensureNotLastActiveAdmin(user);
+
+    user.status = status;
+    const savedUser = await this.cmsUserRepo.save(user as any);
+    return this.serializeCmsUser(savedUser as User);
+}
+
+async remove(id: number, actorId?: number): Promise<void> {
+    if (id === actorId) throw new BadRequestException('You cannot delete your own account.');
+    const user = await this.cmsUserRepo.findOneBy({ id });
+    if (!user) throw new NotFoundException('User not found');
+
+    await this.ensureNotLastActiveAdmin(user);
+    await this.cmsUserRepo.remove(user);
+}
 }

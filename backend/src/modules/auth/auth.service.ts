@@ -28,14 +28,24 @@ export class AuthService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
-        const isPasswordValid = await bcrypt.compare(password, user.password).catch(() => false);
+        // const isPasswordValid = await bcrypt.compare(password, user.password).catch(() => false);
 
-        if (!isPasswordValid && password !== user.password) {
+        // if (!isPasswordValid && password !== user.password) {
+
+        const isHashed = /^\$2[aby]\$/.test(user.password);
+const isPasswordValid = await bcrypt.compare(password, user.password).catch(() => false);
+
+if (!isPasswordValid && (isHashed || password !== user.password)) {
             throw new UnauthorizedException('Invalid credentials');
         }
 
         if (user.status && user.status !== 'Active') {
-            throw new UnauthorizedException('Your CMS access is suspended. Please contact an administrator.');
+            throw new UnauthorizedException({
+    statusCode: 401,
+    error: 'Unauthorized',
+    code: 'ACCOUNT_SUSPENDED',
+    message: 'Your CMS access is suspended. Please contact an administrator.',
+});
         }
 
         const cmsPermissions = getEffectiveCmsPermissions(user);

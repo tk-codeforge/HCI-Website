@@ -27,13 +27,28 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const user = await this.userRepo.findOne({ where: { id: payload.sub } });
     if (!user) throw new UnauthorizedException('This account no longer exists.');
     if (user.status && user.status !== 'Active') {
-      throw new UnauthorizedException('Your CMS access is suspended. Please contact an administrator.');
+      // throw new UnauthorizedException('Your CMS access is suspended. Please contact an administrator.');
+
+      throw new UnauthorizedException({
+  statusCode: 401,
+  error: 'Unauthorized',
+  code: 'ACCOUNT_SUSPENDED',
+  message: 'Your CMS access is suspended. Please contact an administrator.',
+});
+
     }
-    return { 
-      userId: payload.sub, 
-      username: payload.username,
-      role: payload.role,
-      cms_permissions: payload.cms_permissions,
-    };
+    // return { 
+    //   userId: payload.sub, 
+    //   username: payload.username,
+    //   role: payload.role,
+    //   cms_permissions: payload.cms_permissions,
+    // };
+return {
+  userId: user.id,
+  username: user.username,
+  role: user.role,
+  cms_permissions: getEffectiveCmsPermissions(user),
+};
+
   }
 }
