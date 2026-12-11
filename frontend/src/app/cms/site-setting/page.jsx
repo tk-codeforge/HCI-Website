@@ -4485,7 +4485,7 @@ const GlobalSettings = () => {
                                 {/* WHERE TO APPLY (Task 33) */}
                                 <div className="col-md-12 mt-4 mb-0">
                                     <h5 className="border-bottom pb-2 text-primary">Use These Details On</h5>
-                                    <small className="text-muted">Floating Call / WhatsApp buttons, chatbot and SEO schemas always use the details above. Switch these on to replace the values saved in those pages' own CMS screens.</small>
+                                   <small className="text-muted">Floating Call / WhatsApp buttons, chatbot and SEO schemas always use the details above. Switch these on to replace the values saved in those pages&apos; own CMS screens.</small>
                                 </div>
                                 <div className="col-md-6">
                                     <div className="form-check form-switch">
