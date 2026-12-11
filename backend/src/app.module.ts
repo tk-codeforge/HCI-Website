@@ -65,6 +65,10 @@ import { PinterestModule } from './pinterest/pinterest.module';
 import { LandingReplicaModule } from './landing-replica/landing-replica.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { RoleAccessInterceptor } from './auth/guards/roles.guard';
+import { NotFoundLogModule } from './not-found-log/not-found-log.module';
+import { ImageOptimizationModule } from './common/image-optimization/image-optimization.module';
+import { BlogTaxonomyModule } from './blog-taxonomy/blog-taxonomy.module';
+import { CmsCacheModule } from './cms-cache/cms-cache.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -139,6 +143,10 @@ import { RoleAccessInterceptor } from './auth/guards/roles.guard';
          PageMediaModule,
          PinterestModule,
           LandingReplicaModule,
+                    NotFoundLogModule,
+                    ImageOptimizationModule,
+                    BlogTaxonomyModule,
+                    CmsCacheModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: RoleAccessInterceptor }],
   })

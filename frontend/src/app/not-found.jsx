@@ -1,6 +1,7 @@
 // Use client is optional, but good if you add interactivity later
 import Link from "next/link";
 import MainLayout from "./layouts/MainLayout";
+import NotFoundLogger from "./components/NotFoundLogger";
 
 export const metadata = {
   title: "Page Not Found - High Creation Interior",
@@ -10,6 +11,7 @@ export const metadata = {
 export default function NotFound() {
   return (
     <MainLayout>
+            <NotFoundLogger />
       <div 
         className="container d-flex flex-column justify-content-center align-items-center text-center" 
         style={{ minHeight: "60vh", padding: "50px 15px" }}

@@ -39,4 +39,14 @@ export class CmsBlogVersion {
 
     @CreateDateColumn()
     savedAt: Date;
+
+
+    @Column({ type: 'int', nullable: true })
+category_id: number | null;
+
+@Column({ type: 'int', nullable: true })
+author_id: number | null;
+
+@Column({ type: 'simple-json', nullable: true })
+tags: string[] | null;
 }

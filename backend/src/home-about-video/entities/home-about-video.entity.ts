@@ -34,4 +34,7 @@ title_tag: string;
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+poster: string;
 }

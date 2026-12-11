@@ -40,4 +40,14 @@ export class CmsBlog {
 
     @Column({ type: 'varchar', length: 255, nullable: true })
     deleted_by: string | null;
+
+
+    @Column({ type: 'int', nullable: true })
+category_id: number | null;
+
+@Column({ type: 'int', nullable: true })
+author_id: number | null;
+
+@Column({ type: 'simple-json', nullable: true })
+tags: string[] | null;
 }

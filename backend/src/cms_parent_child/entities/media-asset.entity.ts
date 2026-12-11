@@ -37,4 +37,22 @@ description: string;
 
 @Column({ type: 'boolean', default: false })
 is_draft: boolean;
+
+@Column({ type: 'int', nullable: true })
+width: number;
+
+@Column({ type: 'int', nullable: true })
+height: number;
+
+@Column({ type: 'boolean', default: false })
+  is_trashed: boolean;
+
+  @Column({ type: 'boolean', nullable: true })
+  draft_before_trash: boolean | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  trashed_at: Date | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  trashed_by: string | null;
 }

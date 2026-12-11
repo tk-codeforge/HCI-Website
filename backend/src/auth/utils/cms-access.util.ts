@@ -39,16 +39,21 @@ const WRITE_ALLOWED: Record<string, string[]> = {
     'cms-parent-child/upload-image',  // image upload inside the editor
     'cms-parent-child/media-library', // alt text / details of uploaded images
     'auth',
+    'cms-cache',
   ],
   [Role.SEO]: [
     'seo-tag',
     'redirects',
+        'not-found-log',
     'slug-edit',
     'url-check',
     'robots-txt',
     'cms-blog/seo-content',           // SEO fields of a blog only
     'cms-parent-child/media-library', // image alt text
     'auth',
+    'cms-cache',
+    'cms-blog/bulk',  
+    'cms-pages/bulk',
   ],
 };
 

@@ -44,6 +44,7 @@ const RESTRICTED_ROLE_MENUS = {
     seo: [
         { href: "/cms/seo_tag", label: "Global SEO Tags" },
         { href: "/cms/redirects", label: "Redirects" },
+                { href: "/cms/redirects/404-log", label: "404 Log" },
         { href: "/cms/global-sitemap", label: "Global Sitemap" },
         { href: "/cms/robots-txt", label: "Robots.txt Editor" },
         { href: "/cms/slug-settings", label: "Slug Setting" },

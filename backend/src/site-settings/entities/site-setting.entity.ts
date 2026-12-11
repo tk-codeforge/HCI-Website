@@ -115,4 +115,10 @@ export class SiteSetting {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({ type: 'json', nullable: true })
+  global_contact: any;
+
+  @Column({ type: 'json', nullable: true })
+  tracking_codes: any;
 }

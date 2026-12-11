@@ -1,5 +1,120 @@
+// // src/utils/schemaGenerator.js
+
+// const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://hcinterior.in";
+
+// /**
+//  * Generates Base Organization Schema
+//  */
+// // Change these two functions in src/utils/schemaGenerator.js
+// export const generateOrganizationSchema = (settings) => {
+//     return {
+//         "@context": "https://schema.org",
+//         "@type": "Organization",
+//         "name": "High Creation Interior",
+//         "url": BASE_URL,
+//         "logo": `${BASE_URL}/images/new_hc_logo.png`,
+//         "sameAs": [
+//             settings?.facebook_url || "https://www.facebook.com/highcreationinterior/",
+//             settings?.instagram_url || "https://www.instagram.com/highcreationinterior/"
+//         ].filter(Boolean) // removes empty strings
+//     };
+// };
+
+// export const generateLocalBusinessSchema = (settings) => {
+//     return {
+//         "@context": "https://schema.org",
+//         "@type": "HomeAndConstructionBusiness", 
+//         "name": "High Creation Interior",
+//         "image": `${BASE_URL}/images/new_hc_logo.png`,
+//         "@id": BASE_URL,
+//         "url": BASE_URL,
+//         "telephone": settings?.phone || "+91-8527750562", 
+//         "address": {
+//             "@type": "PostalAddress",
+//             "streetAddress": settings?.address || "Noida", 
+//             "addressCountry": "IN"
+//         }
+//     };
+// };
+
+// /**
+//  * Generates Local Business Schema
+//  */
+
+// /**
+//  * Generates Dynamic Breadcrumb Schema
+//  */
+// export const generateBreadcrumbSchema = (slug, title) => {
+//     return {
+//         "@context": "https://schema.org",
+//         "@type": "BreadcrumbList",
+//         "itemListElement": [
+//             {
+//                 "@type": "ListItem",
+//                 "position": 1,
+//                 "name": "Home",
+//                 "item": BASE_URL
+//             },
+//             {
+//                 "@type": "ListItem",
+//                 "position": 2,
+//                 "name": title || "Page",
+//                 "item": `${BASE_URL}/${slug}`
+//             }
+//         ]
+//     };
+// };
+
+// /**
+//  * Generates Automated FAQ Schema based on CMS Data
+//  */
+// // export const generateFAQSchema = (faqsArray) => {
+// //     if (!faqsArray || faqsArray.length === 0) return null;
+
+// //     const faqItems = faqsArray.map(faq => ({
+// //         "@type": "Question",
+// //         "name": faq.question,
+// //         "acceptedAnswer": {
+// //             "@type": "Answer",
+// //             "text": faq.answer
+// //         }
+// //     }));
+
+// //     return {
+// //         "@context": "https://schema.org",
+// //         "@type": "FAQPage",
+// //         "mainEntity": faqItems
+// //     };
+// // };
+
+// /**
+//  * Generates Automated FAQ Schema based on CMS Data
+//  */
+// export const generateFAQSchema = (faqsArray) => {
+//     if (!faqsArray || faqsArray.length === 0) return null;
+
+//     const faqItems = faqsArray.map(faq => ({
+//         "@type": "Question",
+//         // Map to the actual data structure used in the page
+//         "name": faq?.json_content?.title || faq?.question || "FAQ",
+//         "acceptedAnswer": {
+//             "@type": "Answer",
+//             "text": faq?.json_content?.description || faq?.answer || ""
+//         }
+//     }));
+
+//     return {
+//         "@context": "https://schema.org",
+//         "@type": "FAQPage",
+//         "mainEntity": faqItems
+//     };
+// };
+
+
+
 // src/utils/schemaGenerator.js
 
+import { mergeGlobalContact, safeLink, SOCIAL_KEYS } from "./globalContact"; // Task 33
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://hcinterior.in";
 
 /**
@@ -13,14 +128,13 @@ export const generateOrganizationSchema = (settings) => {
         "name": "High Creation Interior",
         "url": BASE_URL,
         "logo": `${BASE_URL}/images/new_hc_logo.png`,
-        "sameAs": [
-            settings?.facebook_url || "https://www.facebook.com/highcreationinterior/",
-            settings?.instagram_url || "https://www.instagram.com/highcreationinterior/"
-        ].filter(Boolean) // removes empty strings
+        // Task 33: all social links from CMS > Global Site Settings
+        "sameAs": SOCIAL_KEYS.map((k) => safeLink(mergeGlobalContact(settings).socials[k])).filter(Boolean)
     };
 };
 
 export const generateLocalBusinessSchema = (settings) => {
+    const gc = mergeGlobalContact(settings);
     return {
         "@context": "https://schema.org",
         "@type": "HomeAndConstructionBusiness", 
@@ -28,12 +142,17 @@ export const generateLocalBusinessSchema = (settings) => {
         "image": `${BASE_URL}/images/new_hc_logo.png`,
         "@id": BASE_URL,
         "url": BASE_URL,
-        "telephone": settings?.phone || "+91-8527750562", 
+        // Task 33: phone, email, address, map link and opening hours from CMS > Global Site Settings
+        "telephone": gc.phone,
+        "email": gc.email,
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": settings?.address || "Noida", 
+            "streetAddress": gc.offices[0]?.address || "Noida",
             "addressCountry": "IN"
-        }
+        },
+        ...(safeLink(gc.offices[0]?.map_link) ? { "hasMap": safeLink(gc.offices[0].map_link) } : {}),
+        ...(gc.opening_hours ? { "openingHours": gc.opening_hours } : {}),
+        "sameAs": SOCIAL_KEYS.map((k) => safeLink(gc.socials[k])).filter(Boolean)
     };
 };
 
