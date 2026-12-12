@@ -18,7 +18,10 @@ const MAX_SCAN_CHARS = 5_000_000;
 export const countImagesMissingAlt = (html) => {
     if (typeof html !== "string" || html.length > MAX_SCAN_CHARS || !html.includes("<img")) return 0;
     let missing = 0;
-    for (const tag of html.match(IMG_TAG) || []) {
+    // for (const tag of html.match(IMG_TAG) || []) {
+
+    const visibleHtml = html.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, "");
+for (const tag of visibleHtml.match(IMG_TAG) || []) {
         const src = (SRC_ATTR.exec(tag) || [])[1] ?? (SRC_ATTR.exec(tag) || [])[2] ?? "";
         if (!src || /^data:/i.test(src.trim())) continue;
         if (DECORATIVE.test(tag)) continue;
