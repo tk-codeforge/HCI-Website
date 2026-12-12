@@ -81,6 +81,27 @@ export class User {
   @Column({ type: 'simple-json', nullable: true })
   savedPaymentMethods: string[];
 
+   @Column({ type: 'boolean', default: false, select: false })
+  twoFactorEnabled: boolean;
+
+  @Column({ type: 'text', nullable: true, select: false })
+  twoFactorSecret: string | null; // AES-256-GCM encrypted
+
+  @Column({ type: 'text', nullable: true, select: false })
+  twoFactorPendingSecret: string | null; // set while the user is scanning the QR code
+
+  @Column({ type: 'simple-json', nullable: true, select: false })
+  twoFactorRecoveryCodes: string[] | null; // sha256 hashes, each usable once
+
+  @Column({ type: 'bigint', nullable: true, select: false })
+  twoFactorLastStep: string | null; // last accepted 30s step (stops code re-use)
+
+  @Column({ type: 'int', default: 0, select: false })
+  failedLoginAttempts: number;
+
+  @Column({ type: 'datetime', nullable: true, select: false })
+  lockedUntil: Date | null;
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 

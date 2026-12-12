@@ -2,6 +2,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtConstants } from './jwt.constants';
+import { cookieJwtExtractor } from 'src/auth/utils/session-cookie.util';
 import { UserRepository } from 'src/repositories/user.repository';
 import { getEffectiveCmsPermissions } from 'src/auth/utils/cms-access.util';
 
@@ -9,7 +10,8 @@ import { getEffectiveCmsPermissions } from 'src/auth/utils/cms-access.util';
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly userRepo: UserRepository) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([ExtractJwt.fromAuthHeaderAsBearerToken(), cookieJwtExtractor]),
       ignoreExpiration: false,
       secretOrKey: jwtConstants.secret,
     });
@@ -17,6 +19,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     // 🌟 FIX: Extract the role from the token and attach it to the request user object
+
+    if (payload?.purpose) throw new UnauthorizedException('Invalid session token.');
 
     if (!payload?.sub) {
       return { userId: payload.sub, username: payload.username, role: payload.role, cms_permissions: payload.cms_permissions };
