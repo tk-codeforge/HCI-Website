@@ -5464,6 +5464,16 @@ function copyText(text) {
   });
 }
 
+function getCurrentIds(kind, code) {
+  const text = String(code || "").replace(/<!--[\s\S]*?-->/g, "");
+  const find = (regex) => [...new Set(Array.from(text.matchAll(regex), (m) => m[1]))].join(", ") || "not found";
+
+  if (kind === "metaPixel") {
+    return `Pixel ID ${find(/fbq\(\s*['"]init['"]\s*,\s*['"](\d+)['"]/g)}`;
+  }
+  return `GTM ${find(/\b(GTM-[A-Z0-9]+)/g)} · GA4 ${find(/\b(G-[A-Z0-9]{6,})/g)} · Google Ads ${find(/\b(AW-\d+)/g)}`;
+}
+
 function TrackingBox({ field, enabled, code, onToggle, onCode }) {
   const [copied, setCopied] = useState(false);
   const state = resolveTracking(field.kind, enabled, code);
@@ -5485,7 +5495,18 @@ function TrackingBox({ field, enabled, code, onToggle, onCode }) {
       <label className="lr-track-title">
         <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} /> Enable {field.title}
       </label>
-      <div className="lr-ids">{field.ids}</div>
+      {/* <div className="lr-ids">{field.ids}</div> */}
+
+      {field.kind === "conversionApi" ? (
+  <div className="lr-ids">{field.ids}</div>
+) : (
+  <>
+    <div className="lr-ids">Default: {field.ids}</div>
+    <div className="lr-ids" style={{ fontWeight: 700 }}>
+      Current: {state.source === "off" ? "Off (nothing loads)" : getCurrentIds(field.kind, state.code)}
+    </div>
+  </>
+)}
       <div className={`lr-state ${state.source}`}>{STATE_TEXT[state.source]()}</div>
       <div className="lr-hint" style={{ margin: "0 0 6px" }}>{field.hint}</div>
       <textarea

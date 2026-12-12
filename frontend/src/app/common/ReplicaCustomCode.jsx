@@ -159,7 +159,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { resolveTracking } from "@/utils/trackingDefaults";
+import { resolveTracking, SITE_META_PIXEL_ID } from "@/utils/trackingDefaults";
 
 // Attribute set on <html> while the Google integration is ON for this replica.
 // The lead form checks it so its `lead_form_submit` dataLayer event still reaches GTM / GA.
@@ -201,6 +201,37 @@ function inject(html, parent) {
 //   toggle ON  + code in the CMS    -> that code loads
 //   toggle ON  + code box empty     -> the website's own default loads (Google / Meta Pixel)
 //   Conversions API, ON + empty     -> nothing loads (the website has no default for it)
+
+function guardMetaPixel(ownCode) {
+  const ownsSitePixel = new RegExp(`['"]init['"]\\s*,\\s*['"]${SITE_META_PIXEL_ID}['"]`).test(ownCode);
+  window.__hciBlockedPixel = ownsSitePixel ? null : SITE_META_PIXEL_ID;
+
+  if (window.fbq) return;
+
+  const started = new Set();
+  const fbq = function (...args) {
+    const [command, id] = args;
+    if (/^(init|trackSingle|trackSingleCustom)$/.test(command) && String(id) === window.__hciBlockedPixel) return;
+    if (command === "set" && String(args[3]) === window.__hciBlockedPixel) return;
+    if (command === "init") {
+      if (started.has(String(id))) return;
+      started.add(String(id));
+    }
+    fbq.callMethod ? fbq.callMethod(...args) : fbq.queue.push(args);
+  };
+  fbq.push = fbq;
+  fbq.loaded = true;
+  fbq.version = "2.0";
+  fbq.queue = [];
+  window.fbq = fbq;
+  window._fbq = window._fbq || fbq;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(script);
+}
+
 export default function ReplicaCustomCode({ headCode = "", bodyCode = "", tracking = {} }) {
   const google = resolveTracking("google", tracking.googleAnalyticsEnabled, tracking.googleAnalyticsCode);
   const pixel = resolveTracking("metaPixel", tracking.metaPixelEnabled, tracking.metaPixelCode);
@@ -209,6 +240,7 @@ export default function ReplicaCustomCode({ headCode = "", bodyCode = "", tracki
   const googleOn = google.source === "custom" || google.source === "default";
 
   useEffect(() => {
+    if (pixel.code) guardMetaPixel(pixel.code);
     const nodes = [
       ...inject(headCode, document.head),
       ...inject(google.code, document.head),
@@ -224,6 +256,7 @@ export default function ReplicaCustomCode({ headCode = "", bodyCode = "", tracki
         if (node.parentNode) node.parentNode.removeChild(node);
       });
       document.documentElement.removeAttribute(DATALAYER_ATTR);
+      window.__hciBlockedPixel = null;
     };
   }, [headCode, bodyCode, google.code, pixel.code, capi.code, googleOn]);
 
