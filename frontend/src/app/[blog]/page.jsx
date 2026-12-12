@@ -12461,6 +12461,8 @@ const DynamicRootPage = async ({ params, inBlogRoute = false }) => {
         .rich-text-content img { max-width: 100% !important; height: auto !important; border-radius: 12px; display: block !important; margin: 0 auto !important; object-fit: contain !important; }
         .rich-text-content iframe, .rich-text-content video, .rich-text-content table { max-width: 100% !important; overflow-x: auto; display: block !important; margin: 2rem auto !important; }
 
+                .rich-text-content [data-hc="table"] > table, .rich-text-content figure.table > table { display: table !important; width: 100% !important; }
+
         .rich-text-content h2, .rich-text-content h3 { font-family: var(--dynamic-heading-font), sans-serif; font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; color: #0f172a; margin-top: 2rem; margin-bottom: 1rem; }
         .rich-text-content p { font-family: var(--dynamic-paragraph-font), sans-serif; font-size: 1rem; line-height: 1.8; color: #475569; margin-bottom: 1.2rem; }
         
