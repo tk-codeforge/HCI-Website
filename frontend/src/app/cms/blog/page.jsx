@@ -6927,7 +6927,8 @@ const payload = { ...formattedData, page_name: `/blog/${slug}` };
 
             {/* Add New Modal */}
             <div className="modal fade" id="addNewpageModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" data-bs-focus="false">
-                <div className="modal-dialog modal-xl">
+                {/* <div className="modal-dialog modal-xl"> */}
+                <div className="modal-dialog modal-fullscreen">
                     <div className="modal-content">
                         <div className="modal-header">
                             <h1 className="modal-title fs-5" id="exampleModalLabel">Add New Page</h1>
@@ -7024,7 +7025,8 @@ const payload = { ...formattedData, page_name: `/blog/${slug}` };
 
             {/* Edit Modal */}
             <div className="modal fade" id="editNewpageModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" data-bs-focus="false">
-                <div className="modal-dialog modal-xl">
+                {/* <div className="modal-dialog modal-xl"> */}
+                <div className="modal-dialog modal-fullscreen">
                     <div className="modal-content">
                         <div className="modal-header">
                             <h1 className="modal-title fs-5" id="exampleModalLabel">Edit</h1>
