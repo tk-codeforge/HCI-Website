@@ -87,6 +87,9 @@ export class User {
   @Column({ type: 'text', nullable: true, select: false })
   twoFactorSecret: string | null; // AES-256-GCM encrypted
 
+  @Column({ type: 'boolean', default: false })
+  twoFactorRequired: boolean;
+
   @Column({ type: 'text', nullable: true, select: false })
   twoFactorPendingSecret: string | null; // set while the user is scanning the QR code
 
