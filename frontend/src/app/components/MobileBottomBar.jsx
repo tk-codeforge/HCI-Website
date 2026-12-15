@@ -24,7 +24,7 @@ export default function MobileBottomBar({ initialMenu = null }) {
       style={{ 
         zIndex: 1050, 
         borderTop: '1px solid #e0e0e0',
-        fontSize: '10px' 
+        fontSize: '12px' 
       }}
     >
       {/* 1. Home */}

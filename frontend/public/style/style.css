@@ -3175,3 +3175,21 @@ body {
     --bs-gutter-y: 1rem;
   }
 }
+
+
+@media (max-width: 767px) {
+  input:not(.admin-layout-container *),
+  select:not(.admin-layout-container *),
+  textarea:not(.admin-layout-container *) {
+    font-size: 16px !important;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .small, small, .badge, .form-text { font-size: max(12px, 0.875em) !important; }
+  #tooltip-top, .faq-eyebrow, .faq-split-toggle,
+  [style*="font-size: 11px"], [style*="font-size: 10px"], [style*="font-size: 9px"] {
+    font-size: 12px !important;
+  }
+}

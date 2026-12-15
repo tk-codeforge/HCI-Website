@@ -64,6 +64,7 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent|rgba?\(\s*\d{1,3}\s*(,\s*\d{1,
 export const isValidColor = (v) => typeof v === "string" && COLOR_RE.test(v.trim());
 const color = (v, fallback) => (typeof v === "string" && COLOR_RE.test(v.trim()) ? v.trim() : fallback);
 const num = (v, min, max, fallback) => {
+  if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) return fallback;
   const n = Number(v);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };

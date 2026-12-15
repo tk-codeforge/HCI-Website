@@ -1,9 +1,8 @@
-.shell {
+/* .shell {
   position: relative;
 }
 
-/* dots exist in the DOM on every screen but are shown on mobile only
-   (the same breakpoint where the sliders turn on) */
+
 .dots {
   display: none;
 }
@@ -14,7 +13,6 @@
     justify-content: center;
     align-items: center;
     gap: 7px;
-    /* the slider has 30px of bottom padding - sit the dots inside it */
     margin-top: -26px;
     padding-bottom: 10px;
     position: relative;
@@ -38,6 +36,73 @@
   }
 
   .dot:focus-visible {
+    outline: 2px solid #ff914d;
+    outline-offset: 2px;
+  }
+} */
+
+
+
+
+.shell {
+  position: relative;
+}
+
+/* dots exist in the DOM on every screen but are shown on mobile only
+   (the same breakpoint where the sliders turn on) */
+.dots {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* MOB-02: every dot is a 44x44 tap area; the small visible dot is drawn by ::after,
+     so the look is unchanged. The container keeps the same position in the slider padding. */
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    margin-top: -44px;
+    margin-bottom: -9px;
+    padding-bottom: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dot::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .dot.active::after {
+    width: 20px;
+    background: #ff914d;
+  }
+
+  .dot:focus-visible {
+    outline: none;
+  }
+
+  .dot:focus-visible::after {
     outline: 2px solid #ff914d;
     outline-offset: 2px;
   }

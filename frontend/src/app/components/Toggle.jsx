@@ -964,7 +964,7 @@ const getColumn = (label) => {
         aria-label="Open sidebar menu"
       >
         <FaBars className="fs-2 menu-toggle-btn" />
-        <span style={{ fontSize: "0.7rem" }}>Menu</span>
+        <span style={{ fontSize: "12px" }}>Menu</span>
       </button>
 
       {/* Sidebar */}

@@ -513,3 +513,26 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
 @media (max-width: 767.98px) { [data-visible-mobile="false"]:not(.admin-layout-container *) { display: none !important; } }
 @media (min-width: 768px) and (max-width: 991.98px) { [data-visible-tablet="false"]:not(.admin-layout-container *) { display: none !important; } }
 @media (min-width: 992px) { [data-visible-desktop="false"]:not(.admin-layout-container *) { display: none !important; } }
+
+/* =====================================================================
+   MOB-02 - Touch targets on phones / tablets (max-width: 991px)
+   Lead-form consent row (contact page, home page form): the whole row is
+   a 44px tap area, the checkbox is 20px, and the label stays clickable.
+   Footer, menu, hero dots, slider dots and contact links are handled in
+   their own components (footer.jsx, Header.jsx, HeroCarousel.jsx,
+   MobileSlider.module.css, contact/page.jsx).
+   ===================================================================== */
+@media (max-width: 991px) {
+  .form-check.lead-consent {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px;
+    min-height: 44px; padding-left: 0; margin-bottom: 0;
+  }
+  .form-check.lead-consent .form-check-input {
+    float: none; margin: 0; width: 20px; height: 20px; flex: 0 0 20px; cursor: pointer;
+  }
+  .form-check.lead-consent .form-check-label {
+    flex: 1 1 0; min-width: 0; padding: 10px 0; cursor: pointer;
+  }
+  .form-check.lead-consent > .invalid-feedback,
+  .form-check.lead-consent > .text-danger { flex: 0 0 100%; }
+}
