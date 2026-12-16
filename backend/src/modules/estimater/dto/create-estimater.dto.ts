@@ -1,6 +1,6 @@
 // src/estimater/dto/create-estimater.dto.ts
 
-import { IsEmail, IsNotEmpty, IsString, IsNumber, Length, IsJSON } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsNumber, Length, IsJSON, IsOptional, MaxLength  } from 'class-validator';
 
 export class CreateEstimaterDto {
     @IsNotEmpty()
@@ -39,4 +39,9 @@ export class CreateEstimaterDto {
 
     @IsNumber()
     total_price: any;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(500)
+    source_url?: string;
 }

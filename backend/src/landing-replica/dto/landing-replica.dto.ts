@@ -128,4 +128,8 @@ export class UpdateLandingReplicaDto {
   // estimator-for-home replicas only
   @IsOptional() @IsObject()
   content?: Record<string, any>;
+
+  // Page the visitor is sent to after submitting the lead form ("" = no redirect).
+  @IsOptional() @IsString() @MaxLength(500)
+  thank_you_redirect_url?: string;
 }

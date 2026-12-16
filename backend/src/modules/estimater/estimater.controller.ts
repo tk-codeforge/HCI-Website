@@ -44,6 +44,7 @@ export class EstimaterController {
         { header: 'Selection', key: 'json_content', width: 20 },
         { header: 'Total Price', key: 'total_price', width: 20 },
         { header: 'Submitted At', key: 'submittedAt', width: 20 },
+        { header: 'Source URL', key: 'sourceUrl', width: 35 },
       ];
 
       leadsListData.forEach((query, index) => {
@@ -57,6 +58,7 @@ export class EstimaterController {
           json_content: query.json_content,
           total_price: query.total_price,
           submittedAt: query.created_at,
+          sourceUrl: query.source_url ?? '',
         });
       });
 

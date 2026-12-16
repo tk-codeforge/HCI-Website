@@ -135,6 +135,10 @@ export class LandingReplica {
   @Column({ type: 'json', nullable: true })
   content: Record<string, any> | null;
 
+@Column({ type: 'varchar', length: 500, nullable: true })
+  thank_you_redirect_url: string | null;
+
+
   @Column({ type: 'tinyint', width: 1, default: 1 })
   is_active: boolean;
 

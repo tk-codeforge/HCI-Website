@@ -5,9 +5,10 @@ import { CmsLandingPage } from '../cms-landing-page/cms-landing-page.entity';
 import { EstimatorHomePageModule } from '../estimator-home-page/estimator-home-page.module';
 import { LandingReplicaController } from './landing-replica.controller';
 import { LandingReplicaService } from './landing-replica.service';
+import { ThankYouReplica } from '../thank-you-replica/thank-you-replica.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([LandingReplica, CmsLandingPage]), EstimatorHomePageModule],
+  imports: [TypeOrmModule.forFeature([LandingReplica, CmsLandingPage, ThankYouReplica]), EstimatorHomePageModule],
   controllers: [LandingReplicaController],
   providers: [LandingReplicaService],
 })

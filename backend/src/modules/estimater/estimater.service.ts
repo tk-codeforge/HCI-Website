@@ -14,8 +14,34 @@ export class EstimaterService {
     private readonly estimaterRepository: Repository<Estimater>,
   ) {}
 
+  // async create(createEstimaterDto: CreateEstimaterDto): Promise<Estimater> {
+  //   const newEstimation = this.estimaterRepository.create(createEstimaterDto);
+  //   return await this.estimaterRepository.save(newEstimation);
+  // }
+
+    // Keeps only the public path (no domain, query string or hash), e.g. "/estimator-for-home-delhi-ncr".
+  private normalizeSourceUrl(value?: string | null): string | null {
+    let raw = String(value ?? '').trim();
+    if (!raw) return null;
+    if (/^https?:\/\//i.test(raw)) {
+      try {
+        raw = new URL(raw).pathname;
+      } catch {
+        return null;
+      }
+    }
+    raw = raw.split('?')[0].split('#')[0].trim();
+    if (!raw) return null;
+    if (!raw.startsWith('/')) raw = `/${raw}`;
+    if (raw.length > 1) raw = raw.replace(/\/+$/, '');
+    return raw.slice(0, 500);
+  }
+
   async create(createEstimaterDto: CreateEstimaterDto): Promise<Estimater> {
-    const newEstimation = this.estimaterRepository.create(createEstimaterDto);
+    const newEstimation = this.estimaterRepository.create({
+      ...createEstimaterDto,
+      source_url: this.normalizeSourceUrl(createEstimaterDto.source_url),
+    });
     return await this.estimaterRepository.save(newEstimation);
   }
 

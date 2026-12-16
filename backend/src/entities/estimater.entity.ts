@@ -48,4 +48,7 @@ export class Estimater {
 
   @UpdateDateColumn({ type: 'timestamp' })
   updated_at: Date;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+source_url: string | null;
 }

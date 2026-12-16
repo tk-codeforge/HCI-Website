@@ -156,13 +156,14 @@ import { LandingReplica } from './landing-replica.entity';
 import { CmsLandingPage } from '../cms-landing-page/cms-landing-page.entity';
 import { EstimatorHomePageService } from '../estimator-home-page/estimator-home-page.service';
 import { CreateLandingReplicaDto, UpdateLandingReplicaDto } from './dto/landing-replica.dto';
+import { ThankYouReplica } from '../thank-you-replica/thank-you-replica.entity';
 
 export const DEFAULT_PHONE = '7303860818';
 export const SLUG_SUFFIX = 'delhi-ncr';
 const ORIGINAL_DREAM_KEY = 'design-your-dream-space';
 
 // Top-level URLs that already belong to the website. A replica can never take one of these.
-const RESERVED_SLUGS = new Set<string>(['404','about-us','api','award-gallery','awards','blog','blog-detail','blogs','cancelletion-policy','career','cms','common','components','contact','contact-us-form','content','creating-the-home-of-your-dreams','dashboard','design-idea','design-your-dream-space','designer-choice','estimator-for-home','exclusive-design','experience-center','experience-center-faridabad','experience-center-gurugram','experience-center-new-delhi','experience-center-noida','experience-center-noida-extension','experience-form','faq','fullimage','furniture','gallery','gallery-inner','home','home-interior','how-its-works','interior-designers-in-faridabad','interior-designs-from-the-future','interior-inner','job-application','layouts','leads','letest-video-project','living-room','login','luxury-projects','manage-job','p','portfolio','privacy-policy','product','product-form','productss-old','profile','project','queries','queries-form','rattan','ready-togo-design','reallife-portfolio','reclaimed-wood','refer-and-earn','register','residential-projects','robots.txt','services','services-detail','slider','spacesaving-furniture','suhail','sustainable-furniture','team','term-and-condition','thank-you','thankyou','user-queries','useraddress','useref','users','videos','wallpaper','warranty-assurance','what-we-offer', 'cms', 'api', 'dashboard', '_next', 'images', 'landing-replica', 'sitemap.xml', 'robots.txt']);
+export const RESERVED_SLUGS = new Set<string>(['404','about-us','api','award-gallery','awards','blog','blog-detail','blogs','cancelletion-policy','career','cms','common','components','contact','contact-us-form','content','creating-the-home-of-your-dreams','dashboard','design-idea','design-your-dream-space','designer-choice','estimator-for-home','exclusive-design','experience-center','experience-center-faridabad','experience-center-gurugram','experience-center-new-delhi','experience-center-noida','experience-center-noida-extension','experience-form','faq','fullimage','furniture','gallery','gallery-inner','home','home-interior','how-its-works','interior-designers-in-faridabad','interior-designs-from-the-future','interior-inner','job-application','layouts','leads','letest-video-project','living-room','login','luxury-projects','manage-job','p','portfolio','privacy-policy','product','product-form','productss-old','profile','project','queries','queries-form','rattan','ready-togo-design','reallife-portfolio','reclaimed-wood','refer-and-earn','register','residential-projects','robots.txt','services','services-detail','slider','spacesaving-furniture','suhail','sustainable-furniture','team','term-and-condition','thank-you','thankyou','user-queries','useraddress','useref','users','videos','wallpaper','warranty-assurance','what-we-offer', 'cms', 'api', 'dashboard', '_next', 'images', 'landing-replica', 'sitemap.xml', 'robots.txt', 'thank-you-replica']);
 
 @Injectable()
 export class LandingReplicaService {
@@ -170,6 +171,9 @@ export class LandingReplicaService {
     @InjectRepository(LandingReplica) private readonly repo: Repository<LandingReplica>,
     @InjectRepository(CmsLandingPage) private readonly pageRepo: Repository<CmsLandingPage>,
     private readonly estimatorService: EstimatorHomePageService,
+
+    @InjectRepository(ThankYouReplica)
+private readonly thankYouRepo: Repository<ThankYouReplica>,
   ) {}
 
   // ---------- helpers ----------
@@ -195,10 +199,44 @@ export class LandingReplicaService {
     return slug;
   }
 
+  // private async assertSlugFree(slug: string, ignoreId?: number) {
+  //   const clash = await this.repo.findOne({ where: { slug } });
+  //   if (clash && clash.id !== ignoreId) throw new ConflictException(`Slug "${slug}" is already used by another replica.`);
+  // }
+
   private async assertSlugFree(slug: string, ignoreId?: number) {
-    const clash = await this.repo.findOne({ where: { slug } });
-    if (clash && clash.id !== ignoreId) throw new ConflictException(`Slug "${slug}" is already used by another replica.`);
+  const landingClash = await this.repo.findOne({
+    where: { slug }
+  });
+
+  if (landingClash && landingClash.id !== ignoreId) {
+    throw new ConflictException(
+      `Slug "${slug}" is already used by another landing page replica.`
+    );
   }
+
+  const thankYouClash = await this.thankYouRepo.findOne({
+    where: { slug }
+  });
+
+  if (thankYouClash) {
+    throw new ConflictException(
+      `Slug "${slug}" is already used by a thank-you page replica.`
+    );
+  }
+}
+
+  private normalizeRedirectUrl(value: string | undefined | null): string | null {
+  const url = String(value ?? '').trim();
+  if (!url) return null;
+  if (url.length > 500) throw new BadRequestException('Thank-you redirect URL is too long.');
+  const internal = /^\/(?!\/)[^\s]*$/.test(url);
+  const external = /^https?:\/\/[^\s]+$/i.test(url);
+  if (!internal && !external) {
+    throw new BadRequestException('Thank-you redirect URL must start with "/" (e.g. /thank-you) or be a full http(s) URL.');
+  }
+  return url;
+}
 
   // ---------- public ----------
   async activeSlugs() {
@@ -236,7 +274,18 @@ export class LandingReplicaService {
       await this.assertSlugFree(slug);
     } else {
       slug = this.normalizeSlug(slugBase);
-      for (let n = 2; await this.repo.findOne({ where: { slug } }); n += 1) slug = `${slugBase}-${n}`;
+      // for (let n = 2; await this.repo.findOne({ where: { slug } }); n += 1) slug = `${slugBase}-${n}`;
+
+      for (let n = 2; ; n += 1) {
+  const [landingClash, thankYouClash] = await Promise.all([
+    this.repo.findOne({ where: { slug } }),
+    this.thankYouRepo.findOne({ where: { slug } }),
+  ]);
+
+  if (!landingClash && !thankYouClash) break;
+
+  slug = `${slugBase}-${n}`;
+}
     }
     const phone = this.normalizePhone(dto.phone || DEFAULT_PHONE);
 
@@ -257,6 +306,7 @@ export class LandingReplicaService {
         meta_pixel_code: null,
         conversion_api_enabled: false,
         conversion_api_code: null,
+        thank_you_redirect_url: null,
       }),
     );
 
@@ -294,6 +344,7 @@ export class LandingReplicaService {
     if (dto.meta_pixel_code !== undefined) row.meta_pixel_code = dto.meta_pixel_code.trim() || null;
     if (dto.conversion_api_enabled !== undefined) row.conversion_api_enabled = dto.conversion_api_enabled;
     if (dto.conversion_api_code !== undefined) row.conversion_api_code = dto.conversion_api_code.trim() || null;
+    if (dto.thank_you_redirect_url !== undefined) row.thank_you_redirect_url = this.normalizeRedirectUrl(dto.thank_you_redirect_url);
     if (dto.content !== undefined) {
       if (row.source_page !== 'estimator-for-home') throw new BadRequestException('Content of this replica is edited in its own page editor.');
       row.content = dto.content;

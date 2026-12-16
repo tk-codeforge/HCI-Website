@@ -63,6 +63,7 @@ import { TrashModule } from './trash/trash.module';
 import { PageMediaModule } from './page-media/page-media.module';
 import { PinterestModule } from './pinterest/pinterest.module';
 import { LandingReplicaModule } from './landing-replica/landing-replica.module';
+import { ThankYouReplicaModule } from './thank-you-replica/thank-you-replica.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { RoleAccessInterceptor } from './auth/guards/roles.guard';
 import { NotFoundLogModule } from './not-found-log/not-found-log.module';
@@ -143,6 +144,7 @@ import { CmsCacheModule } from './cms-cache/cms-cache.module';
          PageMediaModule,
          PinterestModule,
           LandingReplicaModule,
+          ThankYouReplicaModule,
                     NotFoundLogModule,
                     ImageOptimizationModule,
                     BlogTaxonomyModule,
