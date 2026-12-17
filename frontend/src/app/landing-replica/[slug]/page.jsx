@@ -338,6 +338,7 @@ export default async function LandingReplicaPage({ params }) {
     <ReplicaCustomCode
       headCode={replica.head_code || ""}
       bodyCode={replica.body_code || ""}
+      restrictPixelEvents
       tracking={{
         googleAnalyticsEnabled: replica.google_analytics_enabled,
         googleAnalyticsCode: replica.google_analytics_code || "",

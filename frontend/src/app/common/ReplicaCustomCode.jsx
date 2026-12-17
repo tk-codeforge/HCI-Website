@@ -874,6 +874,14 @@ const PIXEL_EVENT_COMMANDS = new Set([
   "trackSingleCustom",
 ]);
 
+const LANDING_ALLOWED_PIXEL_EVENTS = new Set(["PageView", "Lead"]);
+
+function isAllowedPixelEvent(allowedEvents, command, args) {
+  if (!allowedEvents) return true;
+  const name = command === "track" || command === "trackCustom" ? args[1] : args[2];
+  return allowedEvents.has(String(name));
+}
+
 /** Recreate script tags because scripts inserted with innerHTML do not run. */
 function inject(html, parent) {
   const added = [];
@@ -966,11 +974,12 @@ function isGtmMetaPixelCall() {
  * global site Pixel so a Pixel left initialized during SPA navigation cannot
  * receive events for another route.
  */
-function installPixelDispatcher(pixelId) {
+function installPixelDispatcher(pixelId, allowedEvents) {
   const existing = window[META_PIXEL_DISPATCHER_KEY];
   if (existing?.installed) {
     existing.active = true;
     existing.pixelId = pixelId || null;
+if (allowedEvents !== undefined) existing.allowedEvents = allowedEvents;
     return existing;
   }
 
@@ -1006,6 +1015,7 @@ function installPixelDispatcher(pixelId) {
     installed: true,
     active: true,
     pixelId: pixelId || null,
+    allowedEvents: allowedEvents || null,
     baseFbq,
     hadFbq,
     hadFbqAlias,
@@ -1025,6 +1035,10 @@ function installPixelDispatcher(pixelId) {
     if (state.active && !ownerPixelId && (command === "init" || PIXEL_EVENT_COMMANDS.has(command))) {
       return undefined;
     }
+
+    if (state.active && PIXEL_EVENT_COMMANDS.has(command) && !isAllowedPixelEvent(state.allowedEvents, command, args)) {
+  return undefined;
+}
 
     if (command === "init") {
       if (!ownerPixelId || String(requestedId) !== String(ownerPixelId)) return undefined;
@@ -1110,12 +1124,7 @@ function initializeReplicaPixel(pixelId, pathname, lastPageViewRef) {
   ensureMetaPixelSdk();
 
   const normalizedId = String(pixelId);
-  // if (!runtime.initializedIds.has(normalizedId)) {
-  //   window.fbq("init", normalizedId);
-  // }
-
-    if (!runtime.initializedIds.has(normalizedId)) {
-    window.fbq("set", "autoConfig", false, normalizedId);
+  if (!runtime.initializedIds.has(normalizedId)) {
     window.fbq("init", normalizedId);
   }
 
@@ -1180,7 +1189,7 @@ function blockMetaSdkInsertion() {
   };
 }
 
-export default function ReplicaCustomCode({ headCode = "", bodyCode = "", tracking = {} }) {
+export default function ReplicaCustomCode({ headCode = "", bodyCode = "", tracking = {}, restrictPixelEvents = false }) {
   const pathname = usePathname() || "/";
   const lastPageViewRef = useRef("");
   const google = resolveTracking("google", tracking.googleAnalyticsEnabled, tracking.googleAnalyticsCode);
@@ -1202,9 +1211,14 @@ const googleOn = google.source === "custom";
     // No Meta Pixel in this replica's own box -> no Meta Pixel from any other source either.
     const restoreSdkGuard = pixelIsConfigured && metaPixelId ? null : blockMetaSdkInsertion();
 
+    // const dispatcherState = installPixelDispatcher(
+    //   pixelIsConfigured && metaPixelId ? metaPixelId : null
+    // );
+
     const dispatcherState = installPixelDispatcher(
-      pixelIsConfigured && metaPixelId ? metaPixelId : null
-    );
+  pixelIsConfigured && metaPixelId ? metaPixelId : null,
+  restrictPixelEvents ? LANDING_ALLOWED_PIXEL_EVENTS : null
+);
 
     // Mark the replica in the dataLayer before injecting the default/custom GTM
     // snippet. Configure the GTM Meta tag exception as described in README.
@@ -1247,6 +1261,7 @@ const googleOn = google.source === "custom";
     metaPixelId,
     googleOn,
     pathname,
+    restrictPixelEvents,
   ]);
 
   // DEV ONLY: after the page settles, list exactly what loaded GTM / Meta Pixel on this replica and who added it.
