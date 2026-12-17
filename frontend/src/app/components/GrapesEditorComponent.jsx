@@ -5399,6 +5399,16 @@ const GrapesEditorComponent = ({
             // "Show on devices" (Desktop / Tablet / Mobile) checkboxes for every element and image.
             registerDeviceVisibility(editor);
 
+            // Saved content was parsed at init, before the custom "cell" / "table" types existed,
+// so its cells were plain (not editable, not resizable). Parse it again now that they exist.
+try {
+    editor.Css.clear();
+    editor.setComponents(initialHtml);
+    editor.UndoManager.clear();
+} catch (error) {
+    console.error("GrapesJS re-parse error:", error);
+}
+
             // Selecting a YouTube box jumps straight to the Settings panel (URL field).
             editor.on("component:selected", (component) => {
                 // A click on bold / link text inside a heading selects the heading itself,

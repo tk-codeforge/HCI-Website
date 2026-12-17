@@ -70,6 +70,7 @@ import { NotFoundLogModule } from './not-found-log/not-found-log.module';
 import { ImageOptimizationModule } from './common/image-optimization/image-optimization.module';
 import { BlogTaxonomyModule } from './blog-taxonomy/blog-taxonomy.module';
 import { CmsCacheModule } from './cms-cache/cms-cache.module';
+import { MetaCapiModule } from './meta-capi/meta-capi.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -149,6 +150,7 @@ import { CmsCacheModule } from './cms-cache/cms-cache.module';
                     ImageOptimizationModule,
                     BlogTaxonomyModule,
                     CmsCacheModule,
+                    MetaCapiModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: RoleAccessInterceptor }],
   })

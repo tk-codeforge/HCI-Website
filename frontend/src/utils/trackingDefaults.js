@@ -24,6 +24,8 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 
+fbq('set', 'autoConfig', false, '${SITE_META_PIXEL_ID}');
+
 fbq('init', '${SITE_META_PIXEL_ID}');
 fbq('track', 'PageView', { value: 1.00, currency: 'INR' });`;
 
@@ -72,9 +74,19 @@ export const hasCode = (value) => typeof value === "string" && value.trim() !== 
 //   custom  -> toggle on and the CMS code box has code: that code loads
 //   default -> toggle on and the box is empty: the website's own default loads
 //   none    -> toggle on, box empty, and there is no default for this integration (Conversions API)
+
+
+// export function resolveTracking(kind, enabled, customCode) {
+//   if (!isEnabledFlag(enabled)) return { source: "off", code: "" };
+//   if (hasCode(customCode)) return { source: "custom", code: customCode };
+//   const fallback = TRACKING_DEFAULTS[kind] || "";
+//   return hasCode(fallback) ? { source: "default", code: fallback } : { source: "none", code: "" };
+// }
+
+
+
 export function resolveTracking(kind, enabled, customCode) {
   if (!isEnabledFlag(enabled)) return { source: "off", code: "" };
   if (hasCode(customCode)) return { source: "custom", code: customCode };
-  const fallback = TRACKING_DEFAULTS[kind] || "";
-  return hasCode(fallback) ? { source: "default", code: fallback } : { source: "none", code: "" };
+  return { source: "none", code: "" };
 }

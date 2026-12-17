@@ -5834,8 +5834,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AuthMainLayout from "../../layouts/auth/AuthMainLayout";
 import api from "@/utils/api";
 import { DEFAULT_REPLICA_PHONE, DEFAULT_SLUG_SUFFIX, REPLICA_SOURCES } from "@/utils/landingReplica";
+// import {
+//   SITE_ADS_ID, SITE_GA_ID, SITE_GTM_ID, SITE_META_PIXEL_ID, TRACKING_DEFAULTS, resolveTracking,
+// } from "@/utils/trackingDefaults";
 import {
-  SITE_ADS_ID, SITE_GA_ID, SITE_GTM_ID, SITE_META_PIXEL_ID, TRACKING_DEFAULTS, resolveTracking,
+  resolveTracking,
 } from "@/utils/trackingDefaults";
 
 const GrapesEditorComponent = dynamic(() => import("../../components/GrapesEditorComponent"), { ssr: false });
@@ -5933,58 +5936,60 @@ const TRACKING_FIELDS = [
     enabledKey: "google_analytics_enabled",
     codeKey: "google_analytics_code",
     title: "Google Analytics / Google Tag Manager",
-    ids: `GTM ${SITE_GTM_ID} · GA4 ${SITE_GA_ID} · Google Ads ${SITE_ADS_ID}`,
+    // ids: `GTM ${SITE_GTM_ID} · GA4 ${SITE_GA_ID} · Google Ads ${SITE_ADS_ID}`,
     hint: "Loaded in this replica's <head> only while ON. Also lets the lead form send its lead_form_submit event to GTM.",
     placeholder: "<script>/* Google Analytics / GTM code */</script>",
-    hasDefault: true,
+    // hasDefault: true,
   },
   {
     kind: "metaPixel",
     enabledKey: "meta_pixel_enabled",
     codeKey: "meta_pixel_code",
     title: "Meta Pixel",
-    ids: `Pixel ID ${SITE_META_PIXEL_ID}`,
+    // ids: `Pixel ID ${SITE_META_PIXEL_ID}`,
     hint: "Loaded in this replica's <head> only while ON.",
     placeholder: "<script>/* Meta Pixel code */</script>",
-    hasDefault: true,
+    // hasDefault: true,
   },
   {
     kind: "conversionApi",
     enabledKey: "conversion_api_enabled",
     codeKey: "conversion_api_code",
     title: "Conversion API / external conversion integration",
-    ids: "No default: the website has no server-side Conversions API to copy",
+    // ids: "No default: the website has no server-side Conversions API to copy",
     hint: "Paste only a browser-safe provider snippet (added at the end of <body>). Never paste access tokens or secrets here. A true server-to-server Meta Conversions API must be built in the backend.",
     placeholder: "<script>/* Browser-safe conversion integration code */</script>",
-    hasDefault: false,
+    // hasDefault: false,
   },
 ];
 
 const STATE_TEXT = {
   off: () => "OFF: nothing from this integration loads on this replica.",
-  default: () => "ON with an empty box: the website's default (same IDs as the main site) is used.",
+  // default: () => "ON with an empty box: the website's default (same IDs as the main site) is used.",
+
+  none: () => "ON but the box is empty, so nothing loads. Paste your code to start tracking.",
   custom: () => "ON with your own code: your code is used instead of the default.",
   none: () => "ON but the box is empty and there is no default for this integration, so nothing loads.",
 };
 
-function copyText(text) {
-  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
-  return new Promise((resolve, reject) => {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
-    } catch (e) {
-      reject(e);
-    } finally {
-      document.body.removeChild(ta);
-    }
-  });
-}
+// function copyText(text) {
+//   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+//   return new Promise((resolve, reject) => {
+//     const ta = document.createElement("textarea");
+//     ta.value = text;
+//     ta.style.position = "fixed";
+//     ta.style.opacity = "0";
+//     document.body.appendChild(ta);
+//     ta.select();
+//     try {
+//       document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+//     } catch (e) {
+//       reject(e);
+//     } finally {
+//       document.body.removeChild(ta);
+//     }
+//   });
+// }
 
 function getCurrentIds(kind, code) {
   const text = String(code || "").replace(/<!--[\s\S]*?-->/g, "");
@@ -5996,60 +6001,85 @@ function getCurrentIds(kind, code) {
   return `GTM ${find(/\b(GTM-[A-Z0-9]+)/g)} · GA4 ${find(/\b(G-[A-Z0-9]{6,})/g)} · Google Ads ${find(/\b(AW-\d+)/g)}`;
 }
 
-function TrackingBox({ field, enabled, code, onToggle, onCode }) {
-  const [copied, setCopied] = useState(false);
-  const state = resolveTracking(field.kind, enabled, code);
-  const defaultCode = TRACKING_DEFAULTS[field.kind] || "";
-  const hasCustom = (code || "").trim() !== "";
+// function TrackingBox({ field, enabled, code, onToggle, onCode }) {
+//   const [copied, setCopied] = useState(false);
+//   const state = resolveTracking(field.kind, enabled, code);
+//   const defaultCode = TRACKING_DEFAULTS[field.kind] || "";
+//   const hasCustom = (code || "").trim() !== "";
 
-  const copyDefault = async () => {
-    try {
-      await copyText(defaultCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      window.alert("Could not copy automatically. Open \"View default snippet\" and copy it by hand.");
-    }
-  };
+//   const copyDefault = async () => {
+//     try {
+//       await copyText(defaultCode);
+//       setCopied(true);
+//       setTimeout(() => setCopied(false), 1500);
+//     } catch {
+//       window.alert("Could not copy automatically. Open \"View default snippet\" and copy it by hand.");
+//     }
+//   };
+
+//   return (
+//     <div className="lr-track">
+//       <label className="lr-track-title">
+//         <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} /> Enable {field.title}
+//       </label>
+//       {/* <div className="lr-ids">{field.ids}</div> */}
+
+//       {field.kind === "conversionApi" ? (
+//   <div className="lr-ids">{field.ids}</div>
+// ) : (
+//   <>
+//     <div className="lr-ids">Default: {field.ids}</div>
+//     <div className="lr-ids" style={{ fontWeight: 700 }}>
+//       Current: {state.source === "off" ? "Off (nothing loads)" : getCurrentIds(field.kind, state.code)}
+//     </div>
+//   </>
+// )}
+//       <div className={`lr-state ${state.source}`}>{STATE_TEXT[state.source]()}</div>
+//       <div className="lr-hint" style={{ margin: "0 0 6px" }}>{field.hint}</div>
+//       <textarea
+//         disabled={!enabled}
+//         value={code}
+//         onChange={(e) => onCode(e.target.value)}
+//         placeholder={field.hasDefault ? "Leave empty to use the website's default, or paste your own snippet to override it." : field.placeholder}
+//       />
+//       {field.hasDefault && (
+//         <>
+//           <div className="lr-actions" style={{ marginTop: 8 }}>
+//             <button type="button" className="lr-btn ghost sm" disabled={!enabled} onClick={() => onCode(defaultCode)}>Insert default into box</button>
+//             <button type="button" className="lr-btn ghost sm" onClick={copyDefault}>{copied ? "Copied" : "Copy default snippet"}</button>
+//             {hasCustom && <button type="button" className="lr-btn ghost sm" disabled={!enabled} onClick={() => onCode("")}>Clear box (use default)</button>}
+//           </div>
+//           <details>
+//             <summary>View default snippet</summary>
+//             <pre className="lr-pre">{defaultCode}</pre>
+//           </details>
+//         </>
+//       )}
+//     </div>
+//   );
+// }
+
+function TrackingBox({ field, enabled, code, onToggle, onCode }) {
+  const state = resolveTracking(field.kind, enabled, code);
 
   return (
     <div className="lr-track">
       <label className="lr-track-title">
         <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} /> Enable {field.title}
       </label>
-      {/* <div className="lr-ids">{field.ids}</div> */}
-
-      {field.kind === "conversionApi" ? (
-  <div className="lr-ids">{field.ids}</div>
-) : (
-  <>
-    <div className="lr-ids">Default: {field.ids}</div>
-    <div className="lr-ids" style={{ fontWeight: 700 }}>
-      Current: {state.source === "off" ? "Off (nothing loads)" : getCurrentIds(field.kind, state.code)}
-    </div>
-  </>
-)}
+      {field.kind !== "conversionApi" && (
+        <div className="lr-ids" style={{ fontWeight: 700 }}>
+          Current: {state.source === "custom" ? getCurrentIds(field.kind, state.code) : "none"}
+        </div>
+      )}
       <div className={`lr-state ${state.source}`}>{STATE_TEXT[state.source]()}</div>
       <div className="lr-hint" style={{ margin: "0 0 6px" }}>{field.hint}</div>
       <textarea
         disabled={!enabled}
         value={code}
         onChange={(e) => onCode(e.target.value)}
-        placeholder={field.hasDefault ? "Leave empty to use the website's default, or paste your own snippet to override it." : field.placeholder}
+        placeholder={field.placeholder}
       />
-      {field.hasDefault && (
-        <>
-          <div className="lr-actions" style={{ marginTop: 8 }}>
-            <button type="button" className="lr-btn ghost sm" disabled={!enabled} onClick={() => onCode(defaultCode)}>Insert default into box</button>
-            <button type="button" className="lr-btn ghost sm" onClick={copyDefault}>{copied ? "Copied" : "Copy default snippet"}</button>
-            {hasCustom && <button type="button" className="lr-btn ghost sm" disabled={!enabled} onClick={() => onCode("")}>Clear box (use default)</button>}
-          </div>
-          <details>
-            <summary>View default snippet</summary>
-            <pre className="lr-pre">{defaultCode}</pre>
-          </details>
-        </>
-      )}
     </div>
   );
 }
@@ -6456,8 +6486,7 @@ export default function LandingReplicasCmsPage() {
 
             <h4>Tracking integrations (this replica only)</h4>
             <p className="lr-hint" style={{ margin: "0 0 12px" }}>
-              All three are OFF by default, so a new replica loads no analytics, pixel or conversion code. Switch one ON and leave its box
-              empty to use the website&apos;s own default (same IDs as the main site), or paste your own snippet to override it. These settings
+              All three are OFF by default, so a new replica loads no analytics, pixel or conversion code. Switch one ON and paste its code to start tracking. An empty box loads nothing. These settings
               never change tracking on the original pages or on other replicas.
             </p>
             {TRACKING_FIELDS.map((field) => (
@@ -6557,7 +6586,7 @@ export default function LandingReplicasCmsPage() {
               <label style={{ display: "block", marginTop: 10 }}><input type="checkbox" checked={editingThankYou.noindex} onChange={(e) => setThankYou("noindex", e.target.checked)} /> Prevent search engines from indexing this thank-you replica (recommended)</label>
 
               <h4>Tracking integrations (this replica only)</h4>
-              <p className="lr-hint" style={{ margin: "0 0 12px" }}>All tracking integrations are OFF by default. Enable them and leave the code box empty to use a website default where available, or paste your own snippet. Conversion API must use browser-safe code only; never paste server-side secrets or access tokens.</p>
+              <p className="lr-hint" style={{ margin: "0 0 12px" }}>All tracking integrations are OFF by default. Enable one and paste its code to start tracking. An empty box loads nothing. Conversion API must use browser-safe code only; never paste server-side secrets or access tokens.</p>
               {TRACKING_FIELDS.map((field) => (
                 <TrackingBox
                   key={`thank-you-${field.kind}`}
