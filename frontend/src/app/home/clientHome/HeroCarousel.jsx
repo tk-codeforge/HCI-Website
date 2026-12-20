@@ -2318,45 +2318,85 @@ const isVideoSource = (value) => /\.(?:mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(Stri
 
 // Carousel videos load and play directly. Poster images are intentionally not
 // used here; the About section is the only video area with a poster fallback.
+// function HeroBannerVideo({ src, active, title }) {
+//   const videoRef = React.useRef(null);
+
+//   useEffect(() => {
+//     const video = videoRef.current;
+//     if (!video) return undefined;
+
+//     if (!active) {
+//       video.pause();
+//       return undefined;
+//     }
+
+//     const tryPlay = () => {
+//       const promise = video.play();
+//       if (promise && typeof promise.catch === "function") {
+//         promise.catch(() => {
+//           // Browsers may block autoplay; keep the active video source attached.
+//         });
+//       }
+//     };
+
+//     if (video.readyState >= 2) {
+//       tryPlay();
+//     } else {
+//       video.addEventListener("canplay", tryPlay, { once: true });
+//     }
+
+//     return () => {
+//       video.pause();
+//       video.removeEventListener("canplay", tryPlay);
+//     };
+//   }, [active, src]);
+
+//   return (
+//     <video
+//       ref={videoRef}
+//       className="banner-media"
+//       autoPlay={Boolean(active)}
+//       loop
+//       muted
+//       playsInline
+//       preload={active ? "auto" : "none"}
+//       src={active ? src : undefined}
+//       aria-label={title || undefined}
+//     />
+//   );
+// }
+
+
 function HeroBannerVideo({ src, active, title }) {
   const videoRef = React.useRef(null);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return undefined;
-
-    if (!active) {
-      video.pause();
-      return undefined;
-    }
-
-    const tryPlay = () => {
-      const promise = video.play();
-      if (promise && typeof promise.catch === "function") {
-        promise.catch(() => {
-          // Browsers may block autoplay; keep the active video source attached.
-        });
-      }
-    };
-
-    if (video.readyState >= 2) {
-      tryPlay();
-    } else {
-      video.addEventListener("canplay", tryPlay, { once: true });
-    }
-
-    return () => {
-      video.pause();
-      video.removeEventListener("canplay", tryPlay);
-    };
+    const v = videoRef.current;
+    // Slide is leaving: just freeze on the current frame. Never reset to 0 here.
+    if (v && !active) v.pause();
   }, [active, src]);
+
+  // Manual loop: restart only if the Site Settings timer still has time left,
+  // otherwise stay on the last frame until the slide moves.
+  const handleEnded = () => {
+  const v = videoRef.current;
+  if (!v) return;
+  const left = Number(v.dataset.deadline) - Date.now();
+  const full = (v.duration || 0) * 1000;
+  // Replay only if a FULL replay still fits before the slide moves.
+  // Otherwise stay on the last frame ("SOON") until the slide leaves.
+  if (!Number.isFinite(left) || left >= full - 400) {
+    v.currentTime = 0;
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
+};
 
   return (
     <video
       ref={videoRef}
       className="banner-media"
-      autoPlay={Boolean(active)}
-      loop
+      onEnded={handleEnded}
       muted
       playsInline
       preload={active ? "auto" : "none"}
@@ -2464,36 +2504,86 @@ export default function HeroCarousel({ bannerData, carouselSpeed = null, carouse
     };
 
     // Start the countdown for the banner that is on the screen right now.
+    // const startCounting = () => {
+    //   clearAll();
+    //   if (cancelled || document.hidden) return;
+
+    //   const begin = () => {
+    //     stopWaiting = null;
+    //     timerRef.current = setTimeout(() => {
+    //       timerRef.current = null;
+    //       if (emblaApi.slideNodes().length > 1) emblaApi.scrollNext();
+    //       else startCounting(); // only one banner loaded so far: keep counting, do not move
+    //     }, slideDelay);
+    //   };
+
+    //   // If this banner's image is still downloading, wait for it (max 3s) before counting.
+    //   const slide = emblaApi.slideNodes()[emblaApi.selectedScrollSnap()];
+    //   const img = slide ? slide.querySelector("img.banner-media") : null;
+    //   if (img && !img.complete) {
+    //     const done = () => { stopWaiting && stopWaiting(); begin(); };
+    //     const guard = setTimeout(done, 3000);
+    //     img.addEventListener("load", done, { once: true });
+    //     img.addEventListener("error", done, { once: true });
+    //     stopWaiting = () => {
+    //       clearTimeout(guard);
+    //       img.removeEventListener("load", done);
+    //       img.removeEventListener("error", done);
+    //     };
+    //     return;
+    //   }
+    //   begin();
+    // };
+
+
     const startCounting = () => {
-      clearAll();
-      if (cancelled || document.hidden) return;
+  clearAll();
+  if (cancelled || document.hidden) return;
 
-      const begin = () => {
-        stopWaiting = null;
-        timerRef.current = setTimeout(() => {
-          timerRef.current = null;
-          if (emblaApi.slideNodes().length > 1) emblaApi.scrollNext();
-          else startCounting(); // only one banner loaded so far: keep counting, do not move
-        }, slideDelay);
-      };
+  const slide = emblaApi.slideNodes()[emblaApi.selectedScrollSnap()];
+  const img = slide ? slide.querySelector("img.banner-media") : null;
+  const vid = slide ? slide.querySelector("video.banner-media") : null;
 
-      // If this banner's image is still downloading, wait for it (max 3s) before counting.
-      const slide = emblaApi.slideNodes()[emblaApi.selectedScrollSnap()];
-      const img = slide ? slide.querySelector("img.banner-media") : null;
-      if (img && !img.complete) {
-        const done = () => { stopWaiting && stopWaiting(); begin(); };
-        const guard = setTimeout(done, 3000);
-        img.addEventListener("load", done, { once: true });
-        img.addEventListener("error", done, { once: true });
-        stopWaiting = () => {
-          clearTimeout(guard);
-          img.removeEventListener("load", done);
-          img.removeEventListener("error", done);
-        };
-        return;
-      }
-      begin();
+  const begin = () => {
+    stopWaiting = null;
+    if (vid) {
+      // Video starts from 0 exactly when the Site Settings countdown starts
+      if (emblaApi.slideNodes().length > 1) { try { vid.currentTime = 0; } catch (e) {} }
+      const p = vid.play();
+      if (vid) {
+  if (emblaApi.slideNodes().length > 1) { try { vid.currentTime = 0; } catch (e) {} }
+  vid.dataset.deadline = String(Date.now() + slideDelay);   // <-- add this line
+  const p = vid.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+}
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      if (emblaApi.slideNodes().length > 1) emblaApi.scrollNext();
+      else startCounting();
+    }, slideDelay);
+  };
+
+  // Wait (max 3s) until the banner image / video is ready, then count
+  const target =
+    vid && vid.readyState < 3 ? { el: vid, ok: "canplay" } :
+    img && !img.complete ? { el: img, ok: "load" } : null;
+
+  if (target) {
+    const done = () => { stopWaiting && stopWaiting(); begin(); };
+    const guard = setTimeout(done, 3000);
+    target.el.addEventListener(target.ok, done, { once: true });
+    target.el.addEventListener("error", done, { once: true });
+    stopWaiting = () => {
+      clearTimeout(guard);
+      target.el.removeEventListener(target.ok, done);
+      target.el.removeEventListener("error", done);
     };
+    return;
+  }
+  begin();
+};
 
     const onSlideChangeStart = () => { clearAll(); waitingForRest = true; };  // slide starts moving
     const onScroll = () => {                                                   // runs every animation frame
@@ -2762,13 +2852,20 @@ const headingText =
             return (
               <div className="embla__slide" key={banner.id || index}>
                 {isVideo ? (
+                  // <HeroBannerVideo
+                  //   key={`${banner.id || index}-${mediaSrc}`}
+                  //   src={mediaSrc}
+                  //   active={isActiveSlide}
+                  //   // title={banner?.title?.trim() || "High Creation Interior banner"}
+                  //   title={headingText || "High Creation Interior banner"}
+                  // />
+
                   <HeroBannerVideo
-                    key={`${banner.id || index}-${mediaSrc}`}
-                    src={mediaSrc}
-                    active={isActiveSlide}
-                    // title={banner?.title?.trim() || "High Creation Interior banner"}
-                    title={headingText || "High Creation Interior banner"}
-                  />
+  key={`${banner.id || index}-${mediaSrc}`}
+  src={mediaSrc}
+  active={isActiveSlide}
+  title={headingText || "High Creation Interior banner"}
+/>
                 ) : (
                   <HeroPicture
                     desktopSrc={banner?.banner_image ?? "/images/home-banner-1.png"}
