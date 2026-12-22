@@ -44,6 +44,9 @@ banner_description_font_size: number;
 @Column({ default: false })
 is_manage_banner: boolean;
 
+    @Column({ type: 'longtext', nullable: true })
+    page_content: string;
+
 @Column({ default: 'design_gallery' })
 banner_key: string;
 }

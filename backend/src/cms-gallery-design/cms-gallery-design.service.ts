@@ -70,6 +70,7 @@ export class CmsGalleryDesignService {
     banner_description_font_size: record.banner_description_font_size,
     banner_image: record.banner_image ? `${baseUrl}${record.banner_image}` : null,
         banner_alt: record.banner_alt,
+            page_content: record.page_content,
   };
 }
 

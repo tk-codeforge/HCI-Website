@@ -35,6 +35,9 @@ export class PortfolioProject {
 
     @Column('json')
     child_images: any;
+
+        @Column({ type: 'longtext', nullable: true })
+    child_html: string | null;
     
     @Column({ default: true })
     status: boolean;

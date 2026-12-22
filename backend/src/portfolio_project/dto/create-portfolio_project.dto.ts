@@ -4,6 +4,7 @@ export class CreatePortfolioProjectDto {
     title_tag?: string | null;
         image_alt?: string | null;
     description: string;
+        child_html?: string | null;
     type: any;
     status: any;
 }

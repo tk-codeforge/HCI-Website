@@ -535,7 +535,7 @@ export class BrandPartnersService {
     if (body?.enabled !== undefined) row.enabled = !!resolveBooleanPublishState(toBool(body.enabled, current.enabled), user);
     if (body?.pages !== undefined) {
       if (!Array.isArray(body.pages)) throw new BadRequestException('pages must be an array.');
-      const pages = Array.from(new Set(body.pages.slice(0, MAX_PAGES).map(normalizePagePath)));
+      const pages = Array.from(new Set<string>(body.pages.slice(0, MAX_PAGES).map(normalizePagePath)));
       if (pages.some((p: string) => !/^\/[a-z0-9\-_/.]*$/.test(p))) {
         throw new BadRequestException('Page paths may only contain letters, numbers, - _ . and /');
       }

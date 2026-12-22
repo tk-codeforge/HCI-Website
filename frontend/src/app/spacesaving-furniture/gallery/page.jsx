@@ -25,6 +25,7 @@ const slimGalleryItem = (item) => {
       title: item.child_content?.title,
       title_tag: item.child_content?.title_tag,
       description: item.child_content?.description,
+      child_html: item.child_content?.child_html,
     },
     child_images: (item.child_images ?? []).map((img) => ({
       image: img?.image,
