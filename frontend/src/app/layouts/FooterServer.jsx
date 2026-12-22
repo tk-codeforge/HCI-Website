@@ -75,7 +75,7 @@ const API = (
 
 async function getJson(path) {
   try {
-    const res = await fetch(`${API}${path}`, { next: { revalidate: 30 } }); // refresh every 5 min
+    const res = await fetch(`${API}${path}`, { next: { revalidate: 300 } }); // refresh every 5 min
     if (!res.ok) return null;
     return await res.json();
   } catch {

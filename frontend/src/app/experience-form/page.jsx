@@ -106,7 +106,7 @@ import ExperienceFormClient from "./ExperienceFormClient";
 
 // --- CONFIGURATION ---
 // Admin pages usually don't need caching, so we can set this to 0 or leave default
-export const revalidate = 0; 
+export const revalidate = 60; // SPD-02: was 0 (dynamic on every visit); its own data fetch is already 60 s
 
 // --- HELPER: Base URL Logic ---
 const getBaseUrl = () => {

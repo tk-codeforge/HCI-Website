@@ -71,6 +71,7 @@ import { ImageOptimizationModule } from './common/image-optimization/image-optim
 import { BlogTaxonomyModule } from './blog-taxonomy/blog-taxonomy.module';
 import { CmsCacheModule } from './cms-cache/cms-cache.module';
 import { MetaCapiModule } from './meta-capi/meta-capi.module';
+import { MediaSyncModule } from './common/media-sync/media-sync.module';
 
 // import { CmsHeadingsModule } from './cms-headings/cms-headings.module';
 
@@ -151,6 +152,7 @@ import { MetaCapiModule } from './meta-capi/meta-capi.module';
                     BlogTaxonomyModule,
                     CmsCacheModule,
                     MetaCapiModule,
+                    MediaSyncModule,
   ],
   providers: [{ provide: APP_INTERCEPTOR, useClass: RoleAccessInterceptor }],
   })

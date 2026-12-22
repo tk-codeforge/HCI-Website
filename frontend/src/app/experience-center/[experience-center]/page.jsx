@@ -6,8 +6,13 @@ import { getCanonicalUrl, getRobotsDirectives } from "@/utils/seoHelpers";
 import { getCenterSlugMap, centerGalleryHref } from "@/utils/slugEdit";
 import JsonLd from "../../components/JsonLd";
 
-// Force dynamic because we are rendering based on dynamic params
-export const dynamic = "force-dynamic";
+// SPD-02: ISR (was force-dynamic + no-store fetches). Purged by app/api/revalidate-content on CMS saves.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return []; // nothing pre-built; pages are generated on first visit, then cached (ISR)
+}
+
 
 // --- HELPER: Base URL Logic ---
 const getBaseUrl = () => {
@@ -25,7 +30,7 @@ async function getSeoData(slug) {
   try {
     const res = await fetch(
       `${getBaseUrl()}/seo-tag/route?path=${encodeURIComponent(`/${slug}`)}`,
-      { cache: "no-store" }
+      { next: { revalidate: 60, tags: ["seo-tag"] } }
     );
     if (!res.ok) return null;
     return await res.json();
@@ -38,7 +43,7 @@ async function getSeoData(slug) {
 async function getCenter(slug) {
   const res = await fetch(
     `${getBaseUrl()}/cms-experience-center/by-slug/${encodeURIComponent(slug)}`,
-    { cache: "no-store" }
+    { next: { revalidate: 60, tags: ["cms-content"] } }
   );
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Center lookup failed: ${res.status}`);
@@ -101,8 +106,8 @@ export default async function CustomExperienceCenterPage({ params }) {
 
     const baseURL = getBaseUrl();
   const [dataRes, videoRes, slugMap] = await Promise.all([
-    fetch(`${baseURL}/experience-center-assets/experience_center/${slug}`, { cache: "no-store" }),
-    fetch(`${baseURL}/experience-center-assets/experience_center_video/${slug}`, { cache: "no-store" }),
+    fetch(`${baseURL}/experience-center-assets/experience_center/${slug}`, { next: { revalidate: 60, tags: ["cms-content"] } }),
+    fetch(`${baseURL}/experience-center-assets/experience_center_video/${slug}`, { next: { revalidate: 60, tags: ["cms-content"] } }),
     getCenterSlugMap(slug),
   ]);
   if (!dataRes.ok || !videoRes.ok) throw new Error("Asset fetch failed");

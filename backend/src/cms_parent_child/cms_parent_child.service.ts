@@ -2826,6 +2826,9 @@ export class CmsParentChildService {
     if (extension === '.gif') return 'image/gif';
     if (extension === '.svg') return 'image/svg+xml';
     if (extension === '.avif') return 'image/avif';
+    if (extension === '.mp4' || extension === '.m4v') return 'video/mp4';
+    if (extension === '.webm') return 'video/webm';
+    if (extension === '.mov') return 'video/quicktime';
 
     return 'application/octet-stream';
   }

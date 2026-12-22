@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
 @Entity("cms_city")
 export class CmsCity {
@@ -103,6 +103,15 @@ side_title_tag: string;
     // City-specific sidebar and section settings
 @Column({ type: 'json', nullable: true })
 city_settings: Record<string, unknown> | null;
+
+    @Column({ type: 'varchar', length: 20, default: 'Published' })
+    status: string;
+
+    @DeleteDateColumn()
+    deleted_at: Date | null;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    deleted_by: string | null;
 
     @CreateDateColumn()
     created_at: Date;

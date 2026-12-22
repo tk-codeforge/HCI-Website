@@ -8,10 +8,16 @@ export async function getPageSEO(pageUrlIdentifier, options = {}) {
   
       const pathQuery = pageUrlIdentifier.startsWith('/') ? pageUrlIdentifier : `/${pageUrlIdentifier}`;
 
+      // SPD-02: never "no-store" here. A no-store fetch turns EVERY page that calls
+      // getPageSEO() into a dynamic (uncacheable) page. Default is a 60 s data cache,
+      // tagged "seo-tag" so a CMS save can purge it (app/api/revalidate-content).
       const requestedRevalidate = Number(options?.revalidate);
-      const fetchOptions = Number.isFinite(requestedRevalidate) && requestedRevalidate > 0
-        ? { next: { revalidate: requestedRevalidate } }
-        : { cache: "no-store" };
+      const fetchOptions = {
+        next: {
+          revalidate: Number.isFinite(requestedRevalidate) && requestedRevalidate > 0 ? requestedRevalidate : 60,
+          tags: ["seo-tag"],
+        },
+      };
 
       const res = await fetch(`${baseURL}/seo-tag/route?path=${encodeURIComponent(pathQuery)}`, fetchOptions);
   

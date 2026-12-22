@@ -135,7 +135,7 @@ h5 { font-size: 1.25rem !important; font-weight: 600 !important; line-height: 1.
 h6 { font-size: 1rem !important; font-weight: 600 !important; line-height: 1.4; }
 
 /* Apply to paragraphs and content blocks */
-p, li, span, a, div, b, strong, i, em {
+p, li, span, a, div, b, strong, i, em, blockquote {
   font-family: var(--dynamic-paragraph-font); 
 }
 
@@ -535,4 +535,9 @@ h6 :where(span, a, b, strong, em, small, div):where(:not([class*="fa-"], [class*
   }
   .form-check.lead-consent > .invalid-feedback,
   .form-check.lead-consent > .text-danger { flex: 0 0 100%; }
+}
+
+/* Editor tables are saved without a wrapper <div>: scroll them sideways on phones */
+@media (max-width: 767.98px) {
+  table[style*="white-space: normal"] { display: block !important; max-width: 100%; overflow-x: auto; }
 }

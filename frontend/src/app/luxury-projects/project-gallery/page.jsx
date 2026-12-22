@@ -7,7 +7,7 @@ import MainLayout from "../../layouts/MainLayout";
 import { buildGalleryMetadata, getGallerySeo } from "@/utils/gallerySeo";
 
 // Keep dynamic rendering so CMS/project edits are not hidden by a new cache policy.
-export const dynamic = "force-dynamic";
+// SPD-02: cached via the [id] route next to this file; only non-numeric ?id= values still render dynamically.
 
 const GALLERY_BASE_PATH = "/luxury-projects/project-gallery";
 const FALLBACK_FIRST_IMAGE = "/images/detail-img/1.webp";

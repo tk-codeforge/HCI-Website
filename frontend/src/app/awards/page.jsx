@@ -31,7 +31,7 @@ async function getBannerData() {
   try {
     const baseURL = getBaseUrl();
     const res = await fetch(`${baseURL}/cms-gallery-design/manage-banner?key=award_gallery`, {
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["cms-content"] }, // SPD-02: was no-store inside a revalidate=60 page
       headers: { Connection: "close" },
     });
     if (!res.ok) return null;

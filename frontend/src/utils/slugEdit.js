@@ -102,7 +102,8 @@ export const centerType = (center) => `center~${center}`;
 export const getCanonicalByType = async (type, id) => {
   const data = await getJson(
     `/slug-edit/by-entity?entityType=${encodeURIComponent(type)}&entityId=${encodeURIComponent(id)}`,
-    { cache: "no-store" }
+    // SPD-02: was no-store, which made every gallery page dynamic. 60 s, purged on slug saves ("slug-edit" tag).
+    { next: { revalidate: 60, tags: ["slug-edit"] } }
   );
   return data?.canonical ?? null;
 };

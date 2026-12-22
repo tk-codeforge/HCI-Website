@@ -146,7 +146,6 @@
 
 import MainLayout from "@/app/layouts/MainLayout";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { FaPlus } from "react-icons/fa";
 
 import { 
@@ -158,9 +157,12 @@ import {
 import { getCanonicalUrl, getRobotsDirectives } from "@/utils/seoHelpers";
 import { getPageSEO } from "@/utils/getSEO"; 
 
-export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
-export const revalidate = 0;
+// SPD-02: ISR instead of force-dynamic / force-no-store. CMS saves purge it (cms-content tag + revalidatePath).
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return []; // nothing pre-built; pages are generated on first visit, then cached (ISR)
+}
+
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://apidev.hcinterior.in";
 
@@ -178,10 +180,9 @@ const isDraftStatus = (data) => {
 
 async function getCmsBasicPageData(slug) {
   try {
-    const timestamp = new Date().getTime();
-    const res = await fetch(`${API_BASE_URL}/cms-basic-pages/slug/${slug}?t=${timestamp}`, {
-      cache: "no-store", 
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+    // (the old ?t=<timestamp> cache-buster is removed: it made every request a different URL)
+    const res = await fetch(`${API_BASE_URL}/cms-basic-pages/slug/${slug}`, {
+      next: { revalidate: 60, tags: ["cms-content"] },
     });
     if (!res.ok) return null;
     let data = await res.json();
@@ -190,7 +191,6 @@ async function getCmsBasicPageData(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  headers();
   const slug = params.slug;
 
   if (!isValidSlug(slug)) return { title: "Not Found", robots: { index: false, follow: true } };
@@ -226,7 +226,6 @@ const parseJsonSafe = (data) => {
 };
 
 const BasicPageLayout = async ({ params }) => {
-  headers();
   const slug = params.slug;
 
   if (!isValidSlug(slug)) notFound();

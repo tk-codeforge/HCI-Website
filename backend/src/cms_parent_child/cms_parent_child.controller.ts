@@ -2337,6 +2337,10 @@ export class CmsParentChildController {
     };
     const outputFormat = formatByExtension[targetExtension];
 
+    if (file.mimetype?.startsWith('video/')) {
+      assertValidVideoUpload(file);
+    }
+
     if (file.mimetype?.startsWith('image/') && outputFormat) {
       await this.imageOptimizer.optimize(file, {
         outputFormat,

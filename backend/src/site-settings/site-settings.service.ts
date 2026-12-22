@@ -441,7 +441,7 @@ export class SiteSettingsService {
   }
 
 
-  private static readonly FORM_KEYS = ['home-contact','contact-page','city-sidebar','city-bottom','blog-sidebar','landing-dream-home','warranty'];
+  private static readonly FORM_KEYS = ['home-contact','contact-page','city-sidebar','city-bottom','blog-sidebar','landing-dream-home','warranty','popup'];
 private static readonly FIELD_KEYS = ['fullName','contactNo','email','place','query'];
 private static readonly HEADING_TAGS = ['h1','h2','h3','h4','h5','h6'];
 

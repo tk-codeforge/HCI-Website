@@ -17,8 +17,11 @@ export class CmsBlog {
     @Column({ type: 'timestamp' , nullable:true })
     published_on: Date;
 
-    @Column({ type: 'varchar', length: 255 })
-    image: string;
+    // @Column({ type: 'varchar', length: 255 })
+    // image: string;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+image: string;
 
     @Column({ type: 'varchar', length: 255, nullable: true })
     image_alt: string;

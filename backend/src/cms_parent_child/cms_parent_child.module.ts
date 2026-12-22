@@ -24,5 +24,6 @@ import { extname } from 'path';
   ],
   controllers: [CmsParentChildController],
   providers: [CmsParentChildService, MediaLibraryDeleteService],
+  exports: [CmsParentChildService],
 })
 export class CmsParentChildModule {}

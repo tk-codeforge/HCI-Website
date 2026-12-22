@@ -10,6 +10,7 @@ export class CreatePopupRuleDto {
     desktop_image?:string;
     mobile_image?:string;
     heading?: string;
+    heading_tag?: string;
     sub_heading?: string;
     cta_text?: string;
     lead_form_name?: string;

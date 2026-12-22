@@ -491,7 +491,7 @@ function parseMediaPath(requestPath: string): { folder: string; filename: string
     return null;
   }
 
-  if (!/\.(?:jpe?g|png|webp|gif|avif|svg)$/i.test(filename)) {
+  if (!/\.(?:jpe?g|png|webp|gif|avif|svg|mp4|webm|mov|m4v)$/i.test(filename)) {
     return null;
   }
 
@@ -703,6 +703,11 @@ function sendTransparentImage(
   sourceFilePath: string,
 ): void {
   // Keep the original aspect ratio so layouts without fixed sizes do not collapse.
+
+  if (/\.(?:mp4|webm|mov|m4v)$/i.test(filename)) {
+    res.status(404).end();
+    return;
+  }
   const source = readImageDimensions(folder, filename, sourceFilePath);
   const scale = Math.min(1, MAX_PLACEHOLDER_SIDE / Math.max(source.width, source.height));
   const width = Math.max(1, Math.round(source.width * scale));

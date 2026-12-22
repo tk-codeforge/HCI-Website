@@ -47,6 +47,7 @@ export class PopupRulesService {
             delay_seconds: parseInt(dto.delay_seconds, 10) || 6,
             scroll_percentage: parseInt(dto.scroll_percentage, 10) || 50,
             heading: dto.heading?.trim() || "Let's build your dream space.",
+            heading_tag: ['h1','h2','h3','h4','h5','h6'].includes(dto.heading_tag) ? dto.heading_tag : 'h3',
             sub_heading: dto.sub_heading?.trim() || "",
             cta_text: dto.cta_text?.trim() || 'GET FREE QUOTE',
             lead_form_name: dto.lead_form_name?.trim() || `Lead Form ${targetUrl}`,

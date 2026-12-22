@@ -39,6 +39,9 @@ export class PopupRule {
     @Column({ type: 'varchar', length: 255, default: "Lets Connect" })
     heading: string;
 
+    @Column({ type: 'varchar', length: 2, default: 'h3' })
+heading_tag: string;
+
     @Column({ type: 'varchar', length: 255, default: "Get Your Dream Home Interior. Let Our experts help you" })
     sub_heading: string;
 

@@ -109,7 +109,7 @@ export async function generateMetadata() {
   };
 }
 
-export default async function LuxuryProjects({ searchParams }) {
+export async function LuxuryProjectsListing({ searchParams }) {
   // Resolve the query string first, then fetch independent API data concurrently.
   const params = await searchParams;
   const currentPage = Number(params?.page) || 1;
@@ -297,4 +297,10 @@ export default async function LuxuryProjects({ searchParams }) {
       </main>
     </MainLayout>
   );
+}
+
+// SPD-02: the page itself no longer reads searchParams (which forces dynamic rendering).
+// "?page=N" is served by ./pagination/[n] (also ISR); middleware.js rewrites internally, URLs are unchanged.
+export default async function LuxuryProjects() {
+  return LuxuryProjectsListing({ searchParams: {} });
 }

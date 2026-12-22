@@ -428,6 +428,9 @@ export const blogSettingsToState = (stored) => {
         serviceAreasList: (Array.isArray(settings.serviceAreas) ? settings.serviceAreas : []).map((a) => ({ name: a?.name || "", url: a?.url || "" })),
         sectionVisibility: Object.fromEntries(BLOG_SECTIONS.map((section) => [section.key, normalizeVisibleOn(settings.sectionVisibility?.[section.key])])),
         featuredImageVisibleOn: normalizeVisibleOn(settings.featuredImageVisibleOn),
+        bannerDesktop: settings.bannerDesktop || "",
+        bannerMobile: settings.bannerMobile || "",
+        bannerAlt: settings.bannerAlt || "",
         sectionOrder: getBlogSectionOrder(settings.sectionOrder, customSections),
     };
 };
@@ -451,6 +454,9 @@ export const stateToBlogSettings = (state) => {
         serviceAreas: rowsToEntries(s.serviceAreasList, false),
         sectionVisibility: Object.fromEntries(BLOG_SECTIONS.map((section) => [section.key, normalizeVisibleOn(s.sectionVisibility?.[section.key])])),
         featuredImageVisibleOn: normalizeVisibleOn(s.featuredImageVisibleOn),
+                bannerDesktop: String(s.bannerDesktop || "").trim(),
+        bannerMobile: String(s.bannerMobile || "").trim(),
+        bannerAlt: String(s.bannerAlt || "").trim(),
         sectionOrder: {
             desktop: orderTools.normalizeOrder(s.sectionOrder?.desktop),
             mobile: orderTools.normalizeOrder(s.sectionOrder?.mobile),

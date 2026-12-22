@@ -5,6 +5,8 @@ import AuthMainLayout from "../../layouts/auth/AuthMainLayout";
 import api from "@/utils/api";
 import { toast } from "react-toastify";
 import { getCmsAccess, getDeletePermissionMessage } from "@/utils/cmsAccess";
+import ManageSeoButton from "@/app/components/ManageSeoButton";
+
 
 
 const CmsHowItsWorks = () => {
@@ -187,6 +189,7 @@ const CmsHowItsWorks = () => {
         <AuthMainLayout>
             <div className="container my-5">
                 <h1 className="mb-4 text-center">FAQS</h1>
+                <div className="d-flex justify-content-end mb-3"><ManageSeoButton route="/faq" /></div>
                 <div className="d-flex justify-content-end mb-3">
                     <button
                         onClick={() => setFormData({ title: "", description: "", writer_name: "", published_on: "", image: null })}
