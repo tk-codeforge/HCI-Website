@@ -17,6 +17,8 @@ export class BlogListingPage {
   /** Ordered blog ids shown on this page when show_all is false. */
   @Column({ type: 'simple-json', nullable: true }) post_ids: number[] | null;
 
+   @Column({ type: 'simple-json', nullable: true }) known_ids: number[] | null;
+
   @CreateDateColumn() created_at: Date;
   @UpdateDateColumn() updated_at: Date;
 }
