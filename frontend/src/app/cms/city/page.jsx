@@ -75866,6 +75866,7 @@ import { DEFAULT_SECTION_ORDER_STATE, getSectionOrder, normalizeOrder } from "@/
 import { getCityContent, prepareContentForSave } from "@/utils/cityContent";
 import DeviceVisibilityControls from "@/app/components/DeviceVisibilityControls";
 import { normalizeVisibleOn } from "@/utils/deviceVisibility";
+import { getRecordSearchText, matchesCmsStatus, matchesDateRange } from "@/utils/cmsListFilters";
 
 const GrapesEditorComponent = dynamic(() => import('@/app/components/GrapesEditorComponent'), { ssr: false });
 
@@ -76100,7 +76101,25 @@ side_image_alt: "",
     const toggleCitySelection = (id) =>
         setSelectedCityIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
 
-    const allCitiesSelected = pagesList.length > 0 && pagesList.every((item) => selectedCityIds.includes(item.id));
+    // const allCitiesSelected = pagesList.length > 0 && pagesList.every((item) => selectedCityIds.includes(item.id));
+
+        const [cityListFilters, setCityListFilters] = useState({ search: "", status: "", dateFrom: "", dateTo: "" });
+    const citySearchFields = ["city_type", "main_title", "main_description", "side_title", "side_description", "banner_title", "banner_subtitle", "banner_image", "banner_image_alt", "location_image", "location_image_alt", "side_image", "side_image_alt", "seo_content.meta_title", "seo_content.meta_description", "seo_content.meta_keywords", "seo_content.canonical_url"];
+    const filteredCityList = pagesList.filter((item) => {
+        const search = cityListFilters.search.trim().toLocaleLowerCase();
+        const searchText = `${getRecordSearchText(item, citySearchFields)} ${niceCityName(item.city_type)} ${cityUrlMap[item.city_type] || `/interior-designers-in-${item.city_type}`}`
+            .replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]*>/g, " ").toLocaleLowerCase();
+        return (!search || searchText.includes(search)) &&
+            matchesCmsStatus({ ...item, status: item.status || "Published" }, cityListFilters.status) &&
+            matchesDateRange(item, cityListFilters.dateFrom, cityListFilters.dateTo);
+    });
+    const updateCityListFilter = (key, value) => setCityListFilters((current) => ({ ...current, [key]: value }));
+    const resetCityListFilters = () => setCityListFilters({ search: "", status: "", dateFrom: "", dateTo: "" });
+    const allCitiesSelected = filteredCityList.length > 0 && filteredCityList.every((item) => selectedCityIds.includes(item.id));
+    const toggleAllVisibleCities = (checked) => {
+        const visibleIds = filteredCityList.map((item) => item.id);
+        setSelectedCityIds((current) => checked ? Array.from(new Set([...current, ...visibleIds])) : current.filter((id) => !visibleIds.includes(id)));
+    };
 
     const runBulkAction = async (action, seo = {}) => {
         if (!selectedCityIds.length || bulkBusy) return;
@@ -76662,10 +76681,23 @@ side_image_alt: item.side_image_alt ?? ""
                         </button>
                     </div>
                 )}
+                <div className="card border-0 bg-light mb-4">
+                    <div className="card-body">
+                        <div className="row g-3 align-items-end">
+                            <div className="col-lg-4 col-md-6"><label className="form-label fw-semibold">Search Cities</label><input type="search" className="form-control" value={cityListFilters.search} onChange={(event) => updateCityListFilter("search", event.target.value)} placeholder="City, title, URL, content or image name..." /></div>
+                            <div className="col-lg-2 col-md-6"><label className="form-label fw-semibold">Status</label><select className="form-select" value={cityListFilters.status} onChange={(event) => updateCityListFilter("status", event.target.value)}><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select></div>
+                            <div className="col-lg-2 col-md-6"><label className="form-label fw-semibold">Created From</label><input type="date" className="form-control" value={cityListFilters.dateFrom} onChange={(event) => updateCityListFilter("dateFrom", event.target.value)} /></div>
+                            <div className="col-lg-2 col-md-6"><label className="form-label fw-semibold">Created To</label><input type="date" className="form-control" min={cityListFilters.dateFrom || undefined} value={cityListFilters.dateTo} onChange={(event) => updateCityListFilter("dateTo", event.target.value)} /></div>
+                            <div className="col-lg-2 col-md-6"><button type="button" className="btn btn-outline-secondary w-100" onClick={resetCityListFilters}>Clear Filters</button></div>
+                            <div className="col-12"><small className="text-muted">Showing {filteredCityList.length} of {pagesList.length} city pages.</small></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div className="d-flex flex-wrap align-items-center gap-2 mb-3 p-3 border rounded bg-white">
                     <label className="form-check mb-0 me-2">
-                        <input type="checkbox" className="form-check-input" checked={allCitiesSelected} onChange={(e) => setSelectedCityIds(e.target.checked ? pagesList.map((item) => item.id) : [])} disabled={!pagesList.length || bulkBusy} />
-                        <span className="form-check-label">Select all cities</span>
+                        <input type="checkbox" className="form-check-input" checked={allCitiesSelected} onChange={(e) => toggleAllVisibleCities(e.target.checked)} disabled={!filteredCityList.length || bulkBusy} />
+                        <span className="form-check-label">Select visible cities</span>
                     </label>
                     <span className="small text-muted me-auto">{selectedCityIds.length} selected</span>
                     {canPublish && <>
@@ -76703,7 +76735,9 @@ side_image_alt: item.side_image_alt ?? ""
                                 </tr>
                             </thead>
                             <tbody>
-                                {pagesList && pagesList?.map((item, index) => (
+                                {/* {pagesList && pagesList?.map((item, index) => ( */}
+
+                                {filteredCityList.map((item, index) => (
                                     <tr key={item.id}>
                                         <td><input type="checkbox" className="form-check-input" aria-label={`Select city ${item.main_title}`} checked={selectedCityIds.includes(item.id)} onChange={() => toggleCitySelection(item.id)} disabled={bulkBusy} /></td>
                                         <td>{index + 1}</td>
@@ -76748,6 +76782,8 @@ side_image_alt: item.side_image_alt ?? ""
                                         </td>
                                     </tr>
                                 ))}
+
+                        {filteredCityList.length === 0 && <tr><td colSpan="13" className="text-center text-muted py-4">{pagesList.length ? "No city pages match the selected search and filters." : "No city pages to show."}</td></tr>}
                             </tbody>
                         </table>
                     </div>

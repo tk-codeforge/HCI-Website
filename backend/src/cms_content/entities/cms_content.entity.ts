@@ -49,7 +49,8 @@ export enum PageType {
     WARRANTY = 'warranty',
      NAVBAR_HEADER_MENU = 'navbar_header_menu',
      REDIRECT_THANK_YOU = 'redirect_thank_you',
-     HOME_PAGE_CONTENT_FURNITURE_FACTORY = 'home_page_content_furniture_factory',  
+     HOME_PAGE_CONTENT_FURNITURE_FACTORY = 'home_page_content_furniture_factory',
+     NOT_FOUND_PAGE = 'not_found_page',  
  }
 
 @Entity('cms_content')
